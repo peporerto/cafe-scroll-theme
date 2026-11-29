@@ -13,6 +13,15 @@
     assign average = total | times: 1.0 | divided_by: counted | round: 1
   endif
 -%}
+{%- if section.blocks.size == 0 -%}
+  {%- if request.design_mode -%}
+    <section class="xs reviews" data-section-id="{{ section.id }}">
+      <div class="xs__inner">
+        <p class="reviews__empty">Reviews: add real customer reviews or a reviews app block to show this section. It stays hidden on the live store until then.</p>
+      </div>
+    </section>
+  {%- endif -%}
+{%- else -%}
 <section class="xs reviews" data-section-id="{{ section.id }}">
   <div class="xs__inner">
     <header class="reviews__head">
@@ -45,6 +54,7 @@
     </ul>
   </div>
 </section>
+{%- endif -%}
 
 {% schema %}
 {
@@ -62,14 +72,14 @@
         { "type": "range", "id": "rating", "label": "Stars", "min": 1, "max": 5, "step": 1, "default": 5 },
         { "type": "text", "id": "title", "label": "Title" },
         { "type": "textarea", "id": "text", "label": "Review", "default": "Replace with a real customer review." },
-        { "type": "text", "id": "author", "label": "Name", "default": "Customer name" },
-        { "type": "text", "id": "detail", "label": "Detail", "info": "For example: Verified buyer, Toronto.", "default": "Verified buyer" }
+        { "type": "text", "id": "author", "label": "Name", "default": "" },
+        { "type": "text", "id": "detail", "label": "Detail", "info": "For example: Verified buyer, Toronto.", "default": "" }
       ]
     },
     { "type": "@app" }
   ],
   "presets": [
-    { "name": "Reviews", "blocks": [ { "type": "review" }, { "type": "review" }, { "type": "review" } ] }
+    { "name": "Reviews" }
   ]
 }
 {% endschema %}

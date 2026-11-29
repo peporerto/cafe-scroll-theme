@@ -17,6 +17,10 @@
 
     --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-body: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    {%- if settings.use_custom_fonts %}
+    --font-display: {{ settings.font_heading.family }}, {{ settings.font_heading.fallback_families }};
+    --font-body: {{ settings.font_body.family }}, {{ settings.font_body.fallback_families }};
+    {%- endif %}
 
     /* One light source from above: every elevation is a stack of soft shadows plus a top highlight. */
     --highlight: inset 0 1px 0 rgba(255, 241, 222, .1);

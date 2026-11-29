@@ -9,15 +9,6 @@ import * as THREE from 'three';
 import { initStage, getStage } from '../stage.js';
 import { createBean, updateBeanStage, destroyBean } from '../bean.js';
 
-const NOTES = [
-  { notes: 'Grassy, hay, vegetal',      acidity: 30, body: 20, sweetness: 15 },
-  { notes: 'Bread, toasted grain',      acidity: 50, body: 40, sweetness: 35 },
-  { notes: 'Caramel, chocolate, fruit', acidity: 65, body: 55, sweetness: 60 },
-  { notes: 'Dark chocolate, smoky',     acidity: 40, body: 75, sweetness: 40 },
-  { notes: 'Charcoal, bitter, bold',    acidity: 20, body: 90, sweetness: 20 },
-];
-const TEMPS = [165, 180, 200, 225, 240];
-
 function lerp(a, b, t) { return a + (b - a) * t; }
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
@@ -30,29 +21,39 @@ export function init(section, state, effective) {
   const notesText    = section.querySelector('.roast-sim__notes-text');
   const barFills     = section.querySelectorAll('.roast-sim__bar-fill');
   const tableRows    = section.querySelectorAll('tr[data-stage-row]');
-  const tempDisplay  = section.querySelector('.roast-sim__temp');
+  const tempDisplay  = section.querySelector('.roast-sim__temp-value');
 
   const destroyers = [];
 
+  // Stage data comes from the buttons (the merchant's blocks), so any number of stages works.
+  const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
+  const STAGES = [...stageButtons].map((btn) => ({
+    notes: btn.dataset.stageNotes || '',
+    temp: num(btn.dataset.stageTemp, 200),
+    acidity: num(btn.dataset.stageAcidity, 50),
+    body: num(btn.dataset.stageBody, 50),
+    sweetness: num(btn.dataset.stageSweetness, 50),
+  }));
+  const LAST = Math.max(STAGES.length - 1, 0);
+
   // ── DOM updater (used by both off and full modes) ─────────────────────────
   function updateDOM(val) {
-    const v          = clamp(val, 0, 1);
-    const rawIdx     = v * 4;
-    const stageIdx   = Math.min(Math.floor(rawIdx), 4);
-    const t          = rawIdx % 1;
-    const nextIdx    = Math.min(stageIdx + 1, 4);
+    const v = clamp(val, 0, 1);
+    if (!STAGES.length) return { stageIdx: 0, t: 0 };
 
-    const cur  = NOTES[stageIdx];
-    const next = NOTES[nextIdx];
+    // Position along the merchant's stages (any count)
+    const raw      = v * LAST + 1e-6;
+    const stageIdx = Math.min(Math.floor(raw), LAST);
+    const t        = LAST ? clamp(raw - stageIdx, 0, 1) : 0;
+    const nextIdx  = Math.min(stageIdx + 1, LAST);
+    const cur      = STAGES[stageIdx];
+    const next     = STAGES[nextIdx];
 
     // Notes text
     if (notesText) notesText.textContent = cur.notes;
 
-    // Temperature
-    if (tempDisplay) {
-      const temp = Math.round(lerp(TEMPS[stageIdx], TEMPS[nextIdx], t));
-      tempDisplay.textContent = temp + '°C';
-    }
+    // Temperature (the markup already prints the °C after the <output>)
+    if (tempDisplay) tempDisplay.textContent = Math.round(lerp(cur.temp, next.temp, t));
 
     // Sensor bars
     barFills.forEach(bar => {
@@ -77,7 +78,10 @@ export function init(section, state, effective) {
       btn.classList.toggle('is-active', bi === stageIdx);
     });
 
-    return { stageIdx, t };
+    // The 3D bean has its own 5 looks (green to dark): map the same slider value onto them
+    const braw = v * 4 + 1e-6;
+    const bStage = Math.min(Math.floor(braw), 4);
+    return { stageIdx: bStage, t: clamp(braw - bStage, 0, 1) };
   }
 
   // ── off mode: plain DOM interactions only ────────────────────────────────
@@ -91,7 +95,7 @@ export function init(section, state, effective) {
 
     stageButtons.forEach(btn => {
       const onClick = () => {
-        const target = parseInt(btn.dataset.stageIndex, 10) / 4;
+        const target = LAST ? parseInt(btn.dataset.stageIndex, 10) / LAST : 0;
         if (rangeInput) rangeInput.value = target;
         updateDOM(target);
       };
@@ -156,7 +160,7 @@ export function init(section, state, effective) {
   stageButtons.forEach(btn => {
     const onClick = () => {
       const targetIdx = parseInt(btn.dataset.stageIndex, 10);
-      const targetVal = targetIdx / 4;
+      const targetVal = LAST ? targetIdx / LAST : 0;
 
       // Animate the slider value smoothly
       const proxy = { v: currentVal };

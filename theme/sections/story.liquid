@@ -32,18 +32,18 @@
       "type": "stat",
       "name": "Stat",
       "settings": [
-        { "type": "number", "id": "stat_number", "label": "Number", "default": 2400 },
-        { "type": "text", "id": "stat_suffix", "label": "Suffix", "default": "+" },
-        { "type": "text", "id": "stat_label", "label": "Label", "default": "Farms" }
+        { "type": "number", "id": "stat_number", "label": "Number", "default": 1 },
+        { "type": "text", "id": "stat_suffix", "label": "Suffix", "default": "" },
+        { "type": "text", "id": "stat_label", "label": "Label", "default": "Origin per bag" }
       ]
     }
   ],
   "presets": [{
     "name": "Story",
     "blocks": [
-      { "type": "stat", "settings": { "stat_number": 2400, "stat_suffix": "+", "stat_label": "Farms" }},
-      { "type": "stat", "settings": { "stat_number": 18, "stat_suffix": "", "stat_label": "Countries" }},
-      { "type": "stat", "settings": { "stat_number": 100, "stat_suffix": "%", "stat_label": "Direct trade" }}
+      { "type": "stat", "settings": { "stat_number": 1, "stat_suffix": "", "stat_label": "Origin per bag" }},
+      { "type": "stat", "settings": { "stat_number": 3, "stat_suffix": "", "stat_label": "Days from roast to your door" }},
+      { "type": "stat", "settings": { "stat_number": 100, "stat_suffix": "%", "stat_label": "Traceable lots" }}
     ]
   }]
 }

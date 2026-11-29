@@ -308,8 +308,9 @@ async function renderSection(name,id,tpl,extra={}){
     for (const bid of tpl.block_order||Object.keys(tpl.blocks)) { const b=tpl.blocks[bid]; blocks.push({id:bid,type:b.type,settings:{...defaults(bt[b.type]?.settings),...(b.settings||{})},shopify_attributes:''}); blocks[blocks.length-1].settings=resolveMenus(blocks[blocks.length-1].settings); }
   } else {
     const preset=(schema.presets||[])[0]||{};
-    for(const b of preset.blocks||[]) blocks.push({type:b.type,settings:{...defaults(bt[b.type]?.settings),...(b.settings||{})},shopify_attributes:''});
-    if(!blocks.length && schema.max_blocks!==0 && (schema.blocks||[]).length){ for(let i=0;i<4;i++){ const b=schema.blocks[0]; blocks.push({type:b.type,settings:defaults(b.settings),shopify_attributes:''}); } }
+    // Shopify does NOT apply a section's preset blocks to a section listed in a JSON template/group without `blocks`.
+    // Same here: the section renders with none. The warning is only a reminder when the schema offers blocks/presets.
+    if ((preset.blocks||[]).length || (schema.blocks||[]).length) console.warn(`[preview] section "${id}" (${name}) has no blocks in its template, so it renders none (same as Shopify)`);
   }
   return engine.parseAndRender(body,{section:{id,settings,blocks},settings:gsettings,shop:SHOP,routes:ROUTES,linklists:{},request:REQUEST,collections:{},products:[],cart:buildCart(),...extra});
 }

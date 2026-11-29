@@ -93,44 +93,7 @@
       "settings": {
         "heading": "What people say",
         "show_average": true
-      },
-      "blocks": {
-        "r1": {
-          "type": "review",
-          "settings": {
-            "rating": 5,
-            "title": "Tastes like the farm",
-            "text": "Bright, floral and clean. The first cup of the morning is now the best part of my day.",
-            "author": "Customer name",
-            "detail": "Verified buyer"
-          }
-        },
-        "r2": {
-          "type": "review",
-          "settings": {
-            "rating": 5,
-            "title": "Fresh, really",
-            "text": "Roast date was two days before it arrived. You can taste the difference.",
-            "author": "Customer name",
-            "detail": "Verified buyer"
-          }
-        },
-        "r3": {
-          "type": "review",
-          "settings": {
-            "rating": 4,
-            "title": "Great pour-over",
-            "text": "Excellent in the V60. I would like a bigger bag size.",
-            "author": "Customer name",
-            "detail": "Verified buyer"
-          }
-        }
-      },
-      "block_order": [
-        "r1",
-        "r2",
-        "r3"
-      ]
+      }
     },
     "faq": {
       "type": "faq",

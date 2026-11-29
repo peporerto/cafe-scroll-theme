@@ -14,6 +14,9 @@ gsap.registerPlugin(ScrollTrigger);
 export function init(section, state, effective) {
   if (!section) return null;
 
+  // Distance from the top of the page to the hero (announcement bar + header), so the scroll hint sits above the fold
+  section.style.setProperty('--hero-offset', section.offsetTop + 'px');
+
   const zoom         = section.querySelector('.hero__zoom');
   const layerFar     = section.querySelector('.hero__layer--far');
   const layerOpen    = section.querySelector('.hero__layer--open');
@@ -40,6 +43,13 @@ export function init(section, state, effective) {
     gsap.fromTo(subtext,
       { opacity: 0, y: 24 },
       { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', delay: 0.3 });
+  }
+
+  const actions = section.querySelector('.hero__actions');
+  if (actions) {
+    gsap.fromTo(actions,
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', delay: 0.45 });
   }
 
   if (effective !== 'full') {
@@ -159,8 +169,13 @@ export function init(section, state, effective) {
       frames[i] = im;
     }
   }
-  const idleLoad = window.setTimeout(loadFrames, 2500);
-  destroyers.push(() => window.clearTimeout(idleLoad));
+  // The 72 frames (~1.4 MB) only matter once the user scrolls: the spin starts after roughly a third of the
+  // pinned scroll, so there is plenty of distance to fetch them. Load on the first scroll intent, not at page load
+  // (an idle callback would fire right after load and compete with the hero photos).
+  const intentEvents = ['wheel', 'touchstart', 'keydown', 'scroll'];
+  const onIntent = () => loadFrames();
+  intentEvents.forEach((ev) => window.addEventListener(ev, onIntent, { passive: true, once: true }));
+  destroyers.push(() => intentEvents.forEach((ev) => window.removeEventListener(ev, onIntent)));
 
   // ── Callout lines: one polyline + dot per card (desktop). Geometry is recomputed on refresh. ──
   const NS = 'http://www.w3.org/2000/svg';
@@ -215,8 +230,8 @@ export function init(section, state, effective) {
     if (canvas) gsap.set(canvas, { opacity: 1 });
     if (desktop && svg) { buildLines(); } else if (svg) { svg.innerHTML = ''; lines.length = 0; }
 
-    // 0–6%: text leaves
-    if (content) tl.to(content, { opacity: 0, yPercent: -14, duration: 0.06 }, 0);
+    // 0–6%: text leaves (autoAlpha also takes it out of the click and tab order once it is gone, so the CTA is never an invisible target)
+    if (content) tl.to(content, { autoAlpha: 0, yPercent: -14, duration: 0.06 }, 0);
 
     // 4–18%: the closed-bag photo pushes in until its bag sits exactly where the open bag is
     if (zoom) {

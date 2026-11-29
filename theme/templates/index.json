@@ -1,10 +1,211 @@
 {
   "sections": {
-    "hero": { "type": "hero", "settings": {} },
-    "story": { "type": "story", "settings": {} },
-    "roast-simulator": { "type": "roast-simulator", "settings": {} },
-    "catalog": { "type": "featured-catalog", "settings": {} },
-    "footer-cta": { "type": "footer", "disabled": true, "settings": {} }
+    "hero": {
+      "type": "hero",
+      "settings": {},
+      "blocks": {
+        "card_1": {
+          "type": "card",
+          "settings": {
+            "title": "Silver skin",
+            "text": "The thin chaff layer that detaches during roasting."
+          }
+        },
+        "card_2": {
+          "type": "card",
+          "settings": {
+            "title": "Center crease",
+            "text": "The seam that splits during first crack, releasing CO₂ and volatiles."
+          }
+        },
+        "card_3": {
+          "type": "card",
+          "settings": {
+            "title": "Cell structure",
+            "text": "Thousands of cells expand with heat, trapping oils and flavor compounds."
+          }
+        },
+        "card_4": {
+          "type": "card",
+          "settings": {
+            "title": "Surface oils",
+            "text": "Lipids migrate outward in dark roasts, creating the characteristic sheen."
+          }
+        }
+      },
+      "block_order": [
+        "card_1",
+        "card_2",
+        "card_3",
+        "card_4"
+      ]
+    },
+    "story": {
+      "type": "story",
+      "settings": {},
+      "blocks": {
+        "stat_1": {
+          "type": "stat",
+          "settings": {
+            "stat_number": 1,
+            "stat_suffix": "",
+            "stat_label": "Origin per bag"
+          }
+        },
+        "stat_2": {
+          "type": "stat",
+          "settings": {
+            "stat_number": 3,
+            "stat_suffix": "",
+            "stat_label": "Days from roast to your door"
+          }
+        },
+        "stat_3": {
+          "type": "stat",
+          "settings": {
+            "stat_number": 100,
+            "stat_suffix": "%",
+            "stat_label": "Traceable lots"
+          }
+        }
+      },
+      "block_order": [
+        "stat_1",
+        "stat_2",
+        "stat_3"
+      ]
+    },
+    "roast-simulator": {
+      "type": "roast-simulator",
+      "settings": {},
+      "blocks": {
+        "stage_1": {
+          "type": "stage",
+          "settings": {
+            "name": "Drying",
+            "color": "#6F7A4C",
+            "temp": 165,
+            "notes": "Grassy, hay, vegetal",
+            "acidity": 30,
+            "body": 20,
+            "sweetness": 15
+          }
+        },
+        "stage_2": {
+          "type": "stage",
+          "settings": {
+            "name": "Maillard",
+            "color": "#8A6338",
+            "temp": 180,
+            "notes": "Bread, toasted grain",
+            "acidity": 50,
+            "body": 40,
+            "sweetness": 35
+          }
+        },
+        "stage_3": {
+          "type": "stage",
+          "settings": {
+            "name": "First crack",
+            "color": "#43271A",
+            "temp": 200,
+            "notes": "Caramel, chocolate, fruit",
+            "acidity": 65,
+            "body": 55,
+            "sweetness": 60
+          }
+        },
+        "stage_4": {
+          "type": "stage",
+          "settings": {
+            "name": "Second crack",
+            "color": "#2A160D",
+            "temp": 225,
+            "notes": "Dark chocolate, smoky",
+            "acidity": 40,
+            "body": 75,
+            "sweetness": 40
+          }
+        },
+        "stage_5": {
+          "type": "stage",
+          "settings": {
+            "name": "Dark",
+            "color": "#150C08",
+            "temp": 240,
+            "notes": "Charcoal, bitter, bold",
+            "acidity": 20,
+            "body": 90,
+            "sweetness": 20
+          }
+        }
+      },
+      "block_order": [
+        "stage_1",
+        "stage_2",
+        "stage_3",
+        "stage_4",
+        "stage_5"
+      ]
+    },
+    "catalog": {
+      "type": "featured-catalog",
+      "settings": {},
+      "blocks": {
+        "product_card_1": {
+          "type": "product_card",
+          "settings": {
+            "name": "Ethiopia Yirgacheffe",
+            "origin": "Ethiopia",
+            "notes": "Jasmine, bergamot, raspberry",
+            "band_color": "#B22234"
+          }
+        },
+        "product_card_2": {
+          "type": "product_card",
+          "settings": {
+            "name": "Colombia Huila",
+            "origin": "Colombia",
+            "notes": "Green apple, cane sugar, caramel",
+            "band_color": "#4A7C59"
+          }
+        },
+        "product_card_3": {
+          "type": "product_card",
+          "settings": {
+            "name": "Kenya Nyeri AA",
+            "origin": "Kenya",
+            "notes": "Blackcurrant, grapefruit, phosphoric acidity",
+            "band_color": "#2D3A6A"
+          }
+        },
+        "product_card_4": {
+          "type": "product_card",
+          "settings": {
+            "name": "Guatemala Antigua",
+            "origin": "Guatemala",
+            "notes": "Milk chocolate, hazelnut, vanilla",
+            "band_color": "#C38A2F"
+          }
+        }
+      },
+      "block_order": [
+        "product_card_1",
+        "product_card_2",
+        "product_card_3",
+        "product_card_4"
+      ]
+    },
+    "footer-cta": {
+      "type": "footer",
+      "disabled": true,
+      "settings": {}
+    }
   },
-  "order": ["hero", "story", "roast-simulator", "catalog"]
+  "order": [
+    "hero",
+    "story",
+    "roast-simulator",
+    "catalog"
+  ]
 }

@@ -9,7 +9,13 @@
 {%- endif %}
 
 <header class="site-header" data-section-id="{{ section.id }}" data-section-type="header">
-  <a class="site-header__brand" href="{{ routes.root_url }}">{{ shop.name }}</a>
+  <a class="site-header__brand" href="{{ routes.root_url }}">
+    {%- if settings.logo != blank -%}
+      {{ settings.logo | image_url: width: 520 | image_tag: class: 'site-header__logo', alt: shop.name, width: settings.logo_width, widths: '130, 260, 390, 520', sizes: '260px', loading: 'eager' }}
+    {%- else -%}
+      {{ shop.name }}
+    {%- endif -%}
+  </a>
 
   {%- if section.settings.menu != blank %}
     <nav class="site-header__nav" id="site-nav-{{ section.id }}" aria-label="{{ 'general.main_navigation' | t }}">

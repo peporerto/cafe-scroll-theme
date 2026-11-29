@@ -8,28 +8,131 @@
     "theme_support_url": "https://example.com/support"
   },
   {
+    "name": "Brand",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Logo and favicon"
+      },
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo",
+        "info": "Shown in the header instead of the store name. A transparent PNG or SVG works best. Empty = store name as text."
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "label": "Logo width",
+        "unit": "px",
+        "min": 60,
+        "max": 260,
+        "step": 10,
+        "default": 120
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon",
+        "info": "Square image, at least 512 x 512 px. Empty = a small coffee-bean icon in your accent colour."
+      }
+    ]
+  },
+  {
     "name": "Colors",
     "settings": [
-      { "type": "color", "id": "color_bg", "label": "Background", "default": "#120B07" },
-      { "type": "color", "id": "color_text", "label": "Text", "default": "#FFF1DE" },
-      { "type": "color", "id": "color_accent", "label": "Accent", "default": "#E8603F" },
-      { "type": "color", "id": "color_muted", "label": "Muted text", "default": "#E6D5BD" }
+      {
+        "type": "color",
+        "id": "color_bg",
+        "label": "Background",
+        "default": "#120B07"
+      },
+      {
+        "type": "color",
+        "id": "color_text",
+        "label": "Text",
+        "default": "#FFF1DE"
+      },
+      {
+        "type": "color",
+        "id": "color_accent",
+        "label": "Accent",
+        "default": "#E8603F"
+      },
+      {
+        "type": "color",
+        "id": "color_muted",
+        "label": "Muted text",
+        "default": "#E6D5BD"
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "The theme ships with Bricolage Grotesque (headings) and DM Sans (text), hosted with the theme and loaded fast. Turn this on only if your brand needs other fonts."
+      },
+      {
+        "type": "checkbox",
+        "id": "use_custom_fonts",
+        "label": "Use custom fonts",
+        "default": false
+      },
+      {
+        "type": "font_picker",
+        "id": "font_heading",
+        "label": "Heading font",
+        "default": "assistant_n7"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_body",
+        "label": "Body font",
+        "default": "assistant_n4"
+      }
     ]
   },
   {
     "name": "Scene",
     "settings": [
-      { "type": "image_picker", "id": "scene_image", "label": "Default scene photo", "info": "A wide, dark-ish lifestyle photo used behind page titles (collections, cart, blog, search, 404...). Each page can override it in the theme editor. Empty = warm gradient." }
+      {
+        "type": "image_picker",
+        "id": "scene_image",
+        "label": "Default scene photo",
+        "info": "A wide, dark-ish lifestyle photo used behind page titles (collections, cart, blog, search, 404...). Each page can override it in the theme editor. Empty = warm gradient."
+      }
     ]
   },
   {
     "name": "Social media",
     "settings": [
-      { "type": "url", "id": "social_instagram", "label": "Instagram" },
-      { "type": "url", "id": "social_tiktok", "label": "TikTok" },
-      { "type": "url", "id": "social_youtube", "label": "YouTube" },
-      { "type": "url", "id": "social_facebook", "label": "Facebook" },
-      { "type": "url", "id": "social_pinterest", "label": "Pinterest" }
+      {
+        "type": "url",
+        "id": "social_instagram",
+        "label": "Instagram"
+      },
+      {
+        "type": "url",
+        "id": "social_tiktok",
+        "label": "TikTok"
+      },
+      {
+        "type": "url",
+        "id": "social_youtube",
+        "label": "YouTube"
+      },
+      {
+        "type": "url",
+        "id": "social_facebook",
+        "label": "Facebook"
+      },
+      {
+        "type": "url",
+        "id": "social_pinterest",
+        "label": "Pinterest"
+      }
     ]
   },
   {
@@ -41,9 +144,18 @@
         "label": "Animation intensity",
         "info": "Visitors with reduced motion always get the static version.",
         "options": [
-          { "value": "full", "label": "Full" },
-          { "value": "reduced", "label": "Reduced" },
-          { "value": "off", "label": "Off" }
+          {
+            "value": "full",
+            "label": "Full"
+          },
+          {
+            "value": "reduced",
+            "label": "Reduced"
+          },
+          {
+            "value": "off",
+            "label": "Off"
+          }
         ],
         "default": "full"
       }
@@ -58,9 +170,18 @@
         "label": "Depth effects",
         "info": "Controls particles, shadows, and pointer parallax. Light disables particles and dynamic shadows.",
         "options": [
-          { "value": "full", "label": "Full" },
-          { "value": "light", "label": "Light" },
-          { "value": "off", "label": "Off" }
+          {
+            "value": "full",
+            "label": "Full"
+          },
+          {
+            "value": "light",
+            "label": "Light"
+          },
+          {
+            "value": "off",
+            "label": "Off"
+          }
         ],
         "default": "full"
       }

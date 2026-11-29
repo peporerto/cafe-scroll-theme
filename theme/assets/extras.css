@@ -46,3 +46,4 @@
 
 @media (max-width: 800px) { .faq__layout { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .recs.is-loaded .recs__grid { animation: none; } }
+.reviews__empty { margin: 0; padding: 1rem 1.25rem; border: 1px dashed var(--color-line); border-radius: var(--radius-s); color: var(--color-muted); font-size: .95rem; }
