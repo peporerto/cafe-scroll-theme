@@ -24,7 +24,15 @@ export function init(section, state, effective) {
 
     // Split words and measure lines
     const words = originalText.split(/\s+/);
-    phrase.innerHTML = words.map(w => `<span class="story__word" style="display:inline-block">${w}&nbsp;</span>`).join('');
+    // Built with createElement/textContent (never innerHTML) so merchant text can't inject markup
+    phrase.textContent = '';
+    words.forEach((w) => {
+      const span = document.createElement('span');
+      span.className = 'story__word';
+      span.style.display = 'inline-block';
+      span.textContent = w + '\u00a0';
+      phrase.appendChild(span);
+    });
 
     const wordEls = Array.from(phrase.querySelectorAll('.story__word'));
     const lines = [];
@@ -44,7 +52,7 @@ export function init(section, state, effective) {
     if (currentLine.length) lines.push(currentLine);
 
     // Reconstruct with line spans
-    phrase.innerHTML = '';
+    phrase.textContent = '';
     const lineWrappers = lines.map(lineWords => {
       const lineSpan = document.createElement('span');
       lineSpan.className = 'story__phrase-line';

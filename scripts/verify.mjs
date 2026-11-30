@@ -1,270 +1,134 @@
-import http from 'node:http';
-import fs from 'node:fs';
+// Smoke test of the theme against the local preview (no Shopify needed).
+//
+//   npm run build && npm run preview        (in another terminal, or let this script start it)
+//   npm i -D playwright                     (once; browsers are NOT needed if you point CHROME_PATH at Chrome/Chromium)
+//   node scripts/verify.mjs
+//
+// Env: BASE (default http://localhost:3000), CHROME_PATH (default: Playwright's own browser).
+// Exit code 1 if any check fails.
+import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
 
-const require = createRequire(import.meta.url);
-const { chromium } = require('C:/Users/User/AppData/Local/Programs/Python/Python311/Lib/site-packages/playwright/driver/package');
+let chromium;
+try { ({ chromium } = await import('playwright')); }
+catch { console.error('Missing playwright. Run: npm i -D playwright'); process.exit(2); }
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(__dirname, '..');
-const PORT = 3333;
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const BASE = process.env.BASE || 'http://localhost:3000';
+const results = [];
+const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`); };
 
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.mjs': 'application/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.svg': 'image/svg+xml',
-};
-
-// 1. Start Server
-const server = http.createServer((req, res) => {
-  let reqPath = decodeURIComponent(req.url.split('?')[0]);
-  if (reqPath === '/' || reqPath === '') reqPath = '/preview.html';
-
-  let filePath = path.normalize(path.join(root, reqPath));
-  if (!filePath.startsWith(root)) {
-    res.writeHead(403);
-    res.end('Forbidden');
-    return;
-  }
-
-  if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
-    const idx = path.join(filePath, 'index.html');
-    if (fs.existsSync(idx)) filePath = idx;
-  }
-
-  fs.readFile(filePath, (err, data) => {
-    if (err) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end(`Not Found: ${reqPath}`);
-      return;
-    }
-    const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, {
-      'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': 'no-cache',
-    });
-    res.end(data);
-  });
-});
-
-// Server not needed when using file:// with --allow-file-access-from-files
-
-const shotsDir = path.join(root, 'design-reference', 'm4-shots');
-fs.mkdirSync(shotsDir, { recursive: true });
-
-async function run() {
-  const browser = await chromium.launch({
-    args: [
-      '--use-gl=angle',
-      '--use-angle=swiftshader',
-      '--enable-unsafe-swiftshader',
-      '--ignore-gpu-blocklist',
-      '--allow-file-access-from-files',
-    ],
-  });
-
-  const previewUrl = `file:///${path.resolve(root, 'preview.html').replace(/\\/g, '/')}`;
-  console.log(`Loading preview from: ${previewUrl}`);
-
-  console.log('\n--- VERIFICATION 1: Network Lazy Loading ---');
-  {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    const initialRequests = [];
-    page.on('request', (req) => {
-      initialRequests.push(req.url());
-    });
-
-    await page.goto(previewUrl, { waitUntil: 'load' });
-    
-    await page.waitForTimeout(500);
-    console.log('Initial load requested URLs:\n ', initialRequests.join('\n  '));
-    const threeLoadedInitial = initialRequests.some(u => u.includes('5FJHX5E2') || u.includes('three') || u.includes('stage') || u.includes('bean-scene'));
-    console.log('Three.js / 3D bean chunk loaded initially at top of page?:', threeLoadedInitial ? 'FAIL (Loaded too early)' : 'PASS (Deferred as expected!)');
-
-    // Now scroll down toward bean anatomy
-    console.log('Scrolling to bean section (approaching 600px margin)...');
-    const scrollRequests = [];
-    page.on('request', (req) => scrollRequests.push(req.url()));
-
-    await page.evaluate(() => {
-      const bean = document.querySelector('.hero__anat');
-      if (bean) {
-        window.scrollTo(0, bean.offsetTop - 500);
-      }
-    });
-
-    await page.waitForTimeout(600);
-    const threeLoadedOnScroll = scrollRequests.some(u => u.includes('chunk-'));
-    console.log('Three.js chunk requested upon approaching bean anatomy?:', threeLoadedOnScroll ? 'PASS (Loaded dynamically!)' : 'CHECK (Checking loaded scripts)');
-    await page.close();
-  }
-
-  console.log('\n--- VERIFICATION 2: Screenshots (Desktop 1440x900 & Mobile 390x844) ---');
-  const viewports = [
-    { name: 'desktop', width: 1440, height: 900 },
-    { name: 'mobile', width: 390, height: 844 },
-  ];
-
-  for (const vp of viewports) {
-    console.log(`\nGenerating screenshots for ${vp.name} (${vp.width}x${vp.height})...`);
-    const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
-    await page.goto(previewUrl, { waitUntil: 'load' });
-    await page.waitForTimeout(500); // Allow entrance animations to settle
-
-    const sections = ['hero', 'bean', 'simulador'];
-
-    for (const sec of sections) {
-      console.log(`  Capturing ${sec} at 0%, 25%, 50%, 75%, 100%...`);
-      for (const pct of [0, 25, 50, 75, 100]) {
-        await page.evaluate(({ sec, pct, vpHeight }) => {
-          let targetEl = null;
-          if (sec === 'hero') targetEl = document.querySelector('.hero');
-          else if (sec === 'bean') targetEl = document.querySelector('.hero__anat');
-          else if (sec === 'simulador') targetEl = document.querySelector('.roast-sim');
-
-          if (!targetEl) return;
-          const rect = targetEl.getBoundingClientRect();
-          const scrollY = window.scrollY;
-          const top = rect.top + scrollY;
-          const height = targetEl.offsetHeight;
-
-          // Compute scroll point corresponding to pct
-          let targetY = top;
-          if (height > vpHeight) {
-            targetY = top + (height - vpHeight) * (pct / 100);
-          } else {
-            targetY = top + (height * (pct / 100));
-          }
-
-          window.scrollTo(0, targetY);
-        }, { sec, pct, vpHeight: vp.height });
-
-        await page.waitForTimeout(400); // Allow damp/ticker to catch up
-        const filename = `${vp.name}_${sec}_${pct}pct.png`;
-        const filepath = path.join(shotsDir, filename);
-        await page.screenshot({ path: filepath });
-      }
-    }
-
-    await page.close();
-  }
-
-  console.log('\n--- VERIFICATION 3: Modes (Completa, Reducida, Off, Prefers-Reduced-Motion, No-JS) ---');
-  {
-    // Mode: Reduced
-    const pageRed = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await pageRed.goto(`${previewUrl}?motion=reduced`, { waitUntil: 'load' });
-    await pageRed.waitForTimeout(500);
-    const effRed = await pageRed.evaluate(() => document.documentElement.dataset.motionEffective);
-    console.log('Mode Reduced -> data-motion-effective:', effRed);
-    await pageRed.screenshot({ path: path.join(shotsDir, 'mode_reduced.png') });
-    await pageRed.close();
-
-    // Mode: Off
-    const pageOff = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await pageOff.goto(`${previewUrl}?motion=off`, { waitUntil: 'load' });
-    await pageOff.waitForTimeout(500);
-    const effOff = await pageOff.evaluate(() => document.documentElement.dataset.motionEffective);
-    console.log('Mode Off -> data-motion-effective:', effOff);
-    await pageOff.screenshot({ path: path.join(shotsDir, 'mode_off.png') });
-    await pageOff.close();
-
-    // Mode: Emulated prefers-reduced-motion
-    const pagePrm = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await pagePrm.emulateMedia({ reducedMotion: 'reduce' });
-    await pagePrm.goto(previewUrl, { waitUntil: 'load' });
-    await pagePrm.waitForTimeout(500);
-    const effPrm = await pagePrm.evaluate(() => document.documentElement.dataset.motionEffective);
-    console.log('Emulated prefers-reduced-motion -> data-motion-effective:', effPrm);
-    await pagePrm.screenshot({ path: path.join(shotsDir, 'mode_prefers_reduced_motion.png') });
-    await pagePrm.close();
-
-    // Mode: JavaScript Disabled
-    const ctxNoJs = await browser.newContext({ javaScriptEnabled: false });
-    const pageNoJs = await ctxNoJs.newPage({ viewport: { width: 1440, height: 900 } });
-    await pageNoJs.goto(previewUrl, { waitUntil: 'load' });
-    await pageNoJs.waitForTimeout(300);
-    
-    // Verify text readability
-    const textCheck = await pageNoJs.evaluate(() => {
-      const h1 = document.querySelector('.hero__heading')?.innerText;
-      const story = document.querySelector('.story__phrase')?.innerText;
-      const anatomyCard = document.querySelector('.anat__card-title')?.innerText;
-      const roastTitle = document.querySelector('.roast-sim__title')?.innerText;
-      const catalogTitle = document.querySelector('.catalog__title')?.innerText;
-      return { h1, story, anatomyCard, roastTitle, catalogTitle };
-    });
-    console.log('No-JS text visibility check:', textCheck);
-    await pageNoJs.screenshot({ path: path.join(shotsDir, 'mode_no_javascript.png'), fullPage: true });
-    await ctxNoJs.close();
-  }
-
-  console.log('\n--- VERIFICATION 4: Core Web Vitals (Mobile LCP, CLS, TBT estimation) ---');
-  {
-    const pagePerf = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await pagePerf.goto(previewUrl, { waitUntil: 'load' });
-    
-    const metrics = await pagePerf.evaluate(async () => {
-      return new Promise((resolve) => {
-        let lcp = 0;
-        let cls = 0;
-
-        const lcpObserver = new PerformanceObserver((entryList) => {
-          const entries = entryList.getEntries();
-          if (entries.length) {
-            lcp = entries[entries.length - 1].startTime;
-          }
-        });
-        try { lcpObserver.observe({ type: 'largest-contentful-paint', buffered: true }); } catch (e) {}
-
-        const clsObserver = new PerformanceObserver((entryList) => {
-          for (const entry of entryList.getEntries()) {
-            if (!entry.hadRecentInput) {
-              cls += entry.value;
-            }
-          }
-        });
-        try { clsObserver.observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
-
-        setTimeout(() => {
-          const navEntries = performance.getEntriesByType('navigation');
-          const nav = navEntries[0] || {};
-          const domContentLoaded = nav.domContentLoadedEventEnd || 0;
-          const loadTime = nav.loadEventEnd || 0;
-
-          resolve({
-            lcpMs: Math.round(lcp || domContentLoaded),
-            cls: parseFloat(cls.toFixed(4)),
-            domContentLoadedMs: Math.round(domContentLoaded),
-            loadTimeMs: Math.round(loadTime),
-          });
-        }, 1200);
-      });
-    });
-
-    console.log('Core Web Vitals Metrics:');
-    console.log(`- LCP: ${metrics.lcpMs} ms (Target: <= 2500 ms) -> ${metrics.lcpMs <= 2500 ? 'PASS' : 'WARN'}`);
-    console.log(`- CLS: ${metrics.cls} (Target: <= 0.1) -> ${metrics.cls <= 0.1 ? 'PASS' : 'WARN'}`);
-    console.log(`- DOMContentLoaded: ${metrics.domContentLoadedMs} ms`);
-    console.log(`- Load Time: ${metrics.loadTimeMs} ms`);
-
-    await pagePerf.close();
-  }
-
-  await browser.close();
-  console.log('\nAll verifications completed successfully!');
+// Start the preview server if nothing answers
+let server = null;
+const up = () => fetch(BASE).then((r) => r.ok).catch(() => false);
+if (!(await up())) {
+  server = spawn('node', ['scripts/preview.mjs'], { cwd: root, stdio: 'ignore' });
+  for (let i = 0; i < 30 && !(await up()); i++) await new Promise((r) => setTimeout(r, 300));
 }
 
-run().catch((err) => {
-  console.error('Verification failed:', err);
-  process.exit(1);
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH || undefined,
+  args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
+
+async function open({ width = 1440, height = 900, reducedMotion = 'no-preference' } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion });
+  const page = await ctx.newPage();
+  const errs = [];
+  const reqs = [];
+  page.on('pageerror', (e) => errs.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  page.on('request', (r) => reqs.push(r.url()));
+  return { ctx, page, errs, reqs };
+}
+const walk = async (page) => {
+  const H = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < H; y += 700) { await page.evaluate((v) => window.scrollTo(0, v), y); await page.waitForTimeout(60); }
+  await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(600);
+};
+const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+// 1. Every page loads clean at desktop and phone width, with no horizontal overflow
+for (const [w, h] of [[1440, 900], [390, 844]]) {
+  for (const url of ['/', '/products/ethiopia-yirgacheffe', '/collections/all', '/cart', '/collections', '/pages/contact', '/search?q=coffee', '/404']) {
+    const { ctx, page, errs } = await open({ width: w, height: h });
+    const res = await page.goto(BASE + url, { waitUntil: 'load' });
+    await page.waitForTimeout(500); await walk(page);
+    const ov = await overflow(page);
+    const real = url === '/404' ? errs.filter((e) => !/status of 404/.test(e)) : errs; // the 404 page itself logs its own status
+    check(`${url} @${w}`, res.status() === (url === '/404' ? 404 : 200) && real.length === 0 && ov <= 0, real[0] || (ov > 0 ? `overflow ${ov}px` : ''));
+    await ctx.close();
+  }
+}
+
+// 2. Home, full motion: hero CTA, lazy bean frames, simulator, header smart-hide
+{
+  const { ctx, page, errs, reqs } = await open();
+  await page.goto(BASE + '/', { waitUntil: 'load' }); await page.waitForTimeout(1500);
+  const spin = () => reqs.filter((u) => /bean-spin-\d+\.webp/.test(u)).length;
+  check('hero CTA is a real link', await page.evaluate(() => !!document.querySelector('.hero__cta[href]')));
+  check('bean frames wait for scroll intent', spin() <= 1, `requests before scroll: ${spin()}`);
+  await page.mouse.wheel(0, 600); await page.waitForTimeout(2500);
+  check('bean frames load after scroll', spin() === 72, `requests: ${spin()}`);
+
+  await page.evaluate(() => document.querySelector('.roast-sim').scrollIntoView()); await page.waitForTimeout(2000);
+  const last = await page.evaluate(() => { const b = [...document.querySelectorAll('.roast-sim__stage-btn')].pop(); return { temp: b.dataset.stageTemp, notes: b.dataset.stageNotes }; });
+  await page.locator('.roast-sim__stage-btn').last().click(); await page.waitForTimeout(900);
+  const got = await page.evaluate(() => ({ temp: document.querySelector('.roast-sim__temp-value').textContent, notes: document.querySelector('.roast-sim__notes-text').textContent }));
+  check('simulator last stage updates readout', got.temp === String(Math.round(+last.temp)) && got.notes === last.notes, JSON.stringify(got));
+
+  await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
+  await page.evaluate(() => window.scrollTo(0, 1500)); await page.waitForTimeout(700);
+  const hiddenDown = await page.evaluate(() => !!document.querySelector('.shopify-section-group-header-group')?.classList.contains('is-hidden'));
+  await page.evaluate(() => window.scrollTo(0, 1300)); await page.waitForTimeout(700);
+  const hiddenUp = await page.evaluate(() => !!document.querySelector('.shopify-section-group-header-group')?.classList.contains('is-hidden'));
+  check('header hides on scroll down, returns on scroll up', hiddenDown && !hiddenUp);
+  check('home has no JS errors', errs.length === 0, errs[0] || '');
+  await ctx.close();
+}
+
+// 3. Reduced motion: no Three.js, simulator still works, text intact
+{
+  const { ctx, page, errs, reqs } = await open({ reducedMotion: 'reduce' });
+  await page.goto(BASE + '/', { waitUntil: 'load' }); await page.waitForTimeout(800);
+  await page.evaluate(() => document.querySelector('.roast-sim').scrollIntoView()); await page.waitForTimeout(1500);
+  const before = await page.evaluate(() => document.querySelector('.roast-sim__notes-text').textContent);
+  await page.locator('.roast-sim__stage-btn').first().click(); await page.waitForTimeout(300);
+  const after = await page.evaluate(() => document.querySelector('.roast-sim__notes-text').textContent);
+  check('reduced motion: simulator responds', before !== after);
+  check('reduced motion: Three.js never downloaded', !reqs.some((u) => /chunk-(stage|bean)|three/i.test(u)));
+  check('reduced motion: no JS errors', errs.length === 0, errs[0] || '');
+  await ctx.close();
+}
+
+// 4. Theme editor: re-rendered sections come back to life (unload, swap the element, load)
+{
+  const { ctx, page, errs } = await open();
+  await page.goto(BASE + '/', { waitUntil: 'load' }); await page.waitForTimeout(800); await walk(page);
+  const reload = (sel) => page.evaluate(async (sel) => {
+    const el = document.querySelector(sel); const wrap = el.closest('.shopify-section') || el;
+    wrap.dispatchEvent(new CustomEvent('shopify:section:unload', { bubbles: true }));
+    const doc = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
+    const node = document.importNode(doc.querySelector(sel).closest('.shopify-section') || doc.querySelector(sel), true);
+    wrap.replaceWith(node);
+    node.dispatchEvent(new CustomEvent('shopify:section:load', { bubbles: true }));
+  }, sel);
+  await reload('.roast-sim'); await page.evaluate(() => document.querySelector('.roast-sim').scrollIntoView()); await page.waitForTimeout(2000);
+  const t0 = await page.evaluate(() => document.querySelector('.roast-sim__notes-text').textContent);
+  await page.locator('.roast-sim__stage-btn').last().click(); await page.waitForTimeout(900);
+  check('editor reload: simulator works again', t0 !== await page.evaluate(() => document.querySelector('.roast-sim__notes-text').textContent));
+  await reload('.story'); await page.evaluate(() => document.querySelector('.story').scrollIntoView()); await page.waitForTimeout(2200);
+  check('editor reload: story reveal runs again', await page.evaluate(() => document.querySelectorAll('.story__phrase-line').length > 0 && document.querySelector('.story__phrase-line').style.opacity === '1'));
+  await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+  await reload('.hero'); await page.waitForTimeout(1500);
+  check('editor reload: hero is pinned again', await page.evaluate(() => document.querySelectorAll('.pin-spacer').length === 1));
+  check('editor reload: no JS errors', errs.length === 0, errs[0] || '');
+  await ctx.close();
+}
+
+await browser.close();
+if (server) server.kill();
+const failed = results.filter((r) => !r).length;
+console.log(`\n${results.length - failed}/${results.length} checks passed`);
+process.exit(failed ? 1 : 0);

@@ -1,6 +1,6 @@
 # Notas de licencias
 
-Revisado el 2026-11-15 (Actualizado para M4 v2). No es asesoría legal.
+Revisado el 2026-11-30. No es asesoría legal.
 
 ## Por qué no usamos Skeleton
 
@@ -17,7 +17,8 @@ Si algún día quieres partir de Skeleton o de Dawn, pregunta primero por escrit
 | three | MIT | Se incluye empaquetado en el tema |
 | lenis | MIT | Se incluye empaquetado en el tema |
 | gsap | "Standard no charge license" de GSAP | Uso comercial gratis con su licencia estándar. Confirmar por escrito con GreenSock si el comerciante final puede configurar efectos de animación desde el editor del tema Shopify (campos de ajustes de tema). |
-| esbuild, @shopify/cli | MIT | Solo herramientas de desarrollo, no se distribuyen |
+| Bricolage Grotesque, DM Sans (autoalojadas en `theme/assets/font-*.woff2`) | SIL OFL 1.1 | Textos de licencia en `docs/LICENSE-*.txt`; incluirlos en el ZIP de venta |
+| esbuild, liquidjs, @shopify/cli | MIT | Solo herramientas de desarrollo, no se distribuyen |
 
 ### Detalle de Licencia GSAP (GreenSock)
 
@@ -29,13 +30,13 @@ GSAP y su plugin ScrollTrigger están integrados bajo la Licencia Estándar de G
 
 Cada foto, textura o modelo 3D que entre al tema debe ser propio, CC0 o tener términos comerciales claros.
 
-| Archivo | Generador | Fecha | Términos comerciales | Notas |
-|---|---|---|---|---|
-| `theme/assets/hero-*.webp` | — | — | Pendiente | Hero 16:9. Revisar TOS del generador antes de publicar |
-| `theme/assets/macro-beans-*.webp` | — | — | Pendiente | Macro de granos 16:9 |
-| `theme/assets/bean-green.webp … bean-verydark.webp` | — | — | Pendiente | 5 imágenes estáticas de etapas de tueste (fallback del bean-lab) |
-| `theme/assets/catalog-wall-*.webp` | — | — | Pendiente | Pared catálogo 16:9 |
-| `theme/assets/bag-cherry.webp … bag-ochre.webp` | — | — | Pendiente | 4 bolsas de producto, una por variedad |
+| Archivo | Generador | Términos comerciales | Notas |
+|---|---|---|---|
+| `theme/assets/bean-spin-000.webp … bean-spin-071.webp` (72 cuadros) | IA (Google Gemini/Veo), a confirmar | Pendiente | Grano girando del hero. Es un activo de demo: el comprador debe suministrar su propia secuencia |
+| `theme/assets/bean-cut.webp` | IA (Google Gemini), a confirmar | Pendiente | Grano partido (corte) del hero |
+| `theme/assets/font-display.woff2`, `font-body.woff2` | Bricolage Grotesque y DM Sans (@fontsource) | SIL OFL 1.1: uso comercial y redistribución permitidos | Ver `docs/LICENSE-*.txt` |
+
+El tema ya no incluye otras imágenes dentro de `theme/assets`. El resto de fotos del tema salen de lo que el comerciante suba en el editor (`image_picker`), y sin foto se dibujan marcadores CSS/SVG neutros.
 
 ### Referencias de términos de uso por herramienta (actualizar si cambian)
 
@@ -45,17 +46,15 @@ Cada foto, textura o modelo 3D que entre al tema debe ser propio, CC0 o tener t�
 | Google Flow | Permitido; sin garantías de exclusividad de estilo | https://labs.google/tos |
 | Nano Banana (Imagen 3 / ImageFX) | Permitido; sin garantías de exclusividad de estilo | https://aitestkitchen.withgoogle.com/tools/image-fx/faq |
 
-## Bean-lab (renderizador Three.js de granos)
+Pendiente: confirmar por escrito los términos de Gemini/Veo para redistribución dentro de una plantilla (ver `docs/HANDOFF.md`, sección 5).
 
-Código propio, escrito desde cero. Usa la librería Three.js (MIT). Se integra en `bean-lab/` como herramienta de desarrollo y en M4 como componente interactivo del tema.
+## Código propio del grano 3D
 
-| Componente | Licencia | Notas |
-|---|---|---|
-| `bean-lab/src/main.js` | Propietario (obra propia) | Renderizador de granos con geometría procedural |
-| `bean-lab/dist/bean-lab.js` | Propietario + Three.js MIT | Bundle compilado; incluye Three.js r160+ |
-| `bean-lab/shoot.cjs` | Propietario (obra propia) | Script de captura con Playwright (dev only) |
-| Three.js (dentro del bundle) | MIT | Copyright 2010-2026 Three.js Authors |
+El grano 3D del simulador (`src/bean.js`, `src/stage.js`, `src/scenes/simulator-scene.js`) es código propio, escrito desde cero sobre Three.js (MIT). Su carga es diferida: solo se descarga en modo de movimiento completo.
 
-## Imágenes de demostración (preview-images/)
-- Generadas con Google Gemini (imágenes de IA) el 2026-11-16 a partir de los prompts de PROMPTS_imagenes_M2.md. `hero-cutout.png` es un recorte propio de una de ellas.
-- PENDIENTE antes de vender: confirmar por escrito que los términos de Gemini permiten uso comercial y redistribución dentro de una plantilla. Mientras tanto no se incluyen en el ZIP del tema; el comprador sube las suyas.
+## Material de desarrollo que NO va en el ZIP de venta
+
+- `design-reference/` (capturas y el prototipo `bean-lab`, solo de apoyo; ningún archivo de terceros debe quedar aquí).
+- `preview-images/` (fotos de demo generadas con Google Gemini el 2026-11-16 a partir de los prompts de PROMPTS_imagenes_M2.md; `hero-cutout.png` es un recorte propio). Solo las usa `npm run preview`.
+- PENDIENTE antes de vender: confirmar por escrito que los términos de Gemini permiten uso comercial y redistribución dentro de una plantilla. Mientras tanto el comprador sube las suyas.
+- `scripts/`, `src/`, `node_modules/` y `docs/HANDOFF.md`: herramientas internas.

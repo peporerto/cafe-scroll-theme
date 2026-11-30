@@ -8,7 +8,8 @@
     "dev:theme": "shopify theme dev --path theme",
     "check": "shopify theme check --path theme",
     "push": "shopify theme push --path theme",
-    "preview": "node scripts/preview.mjs"
+    "preview": "node scripts/preview.mjs",
+    "verify": "node scripts/verify.mjs"
   },
   "keywords": [],
   "author": "",

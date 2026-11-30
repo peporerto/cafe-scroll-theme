@@ -1,6 +1,6 @@
 # Traspaso: tema Shopify "cafe-scroll-theme" (marca de trabajo: Altura)
 
-Actualizado: 2026-11-19. Para abrir una conversación nueva sin perder contexto. Lee esto primero.
+Actualizado: 2026-11-30 (ver sección 19 para lo último). Para abrir una conversación nueva sin perder contexto. Lee esto primero.
 
 ## 1. Objetivo y lógica de negocio
 
@@ -19,7 +19,7 @@ Actualizado: 2026-11-19. Para abrir una conversación nueva sin perder contexto.
 
 ## 2. Estado actual del código
 
-- Repo: https://github.com/peporerto/cafe-scroll-theme, rama de trabajo `claude/m5-setup` (último commit `cc2cbf6`). Nunca se empuja a `main`; Santiago hace el merge.
+- Repo: https://github.com/peporerto/cafe-scroll-theme, rama de trabajo `claude/m5-setup` (el último commit está en GitHub; las secciones 17 a 19 son lo más reciente). Nunca se empuja a `main`; Santiago hace el merge.
 - Santiago en local (Windows, PowerShell): como los archivos compilados de `theme/assets` están dentro de git, `git pull` falla después de un build. Usar:
   ```
   git fetch
@@ -33,7 +33,7 @@ Actualizado: 2026-11-19. Para abrir una conversación nueva sin perder contexto.
 - Pendiente de decidir: sacar `theme/assets/main.js` y `chunk-*.js` de git (los genera `npm run build`).
 - Stack: tema Liquid escrito desde cero (NO Skeleton ni Dawn, por licencia), esbuild (`src/main.js` a `theme/assets/main.js` + chunks), GSAP + ScrollTrigger, Lenis, Three.js (import dinámico solo cerca del simulador), CSS plano.
 - Previsualización sin Shopify: `scripts/_render.mjs` + `scripts/preview.mjs` (liquidjs con imágenes de `preview-images/`).
-- Harness de pruebas con Playwright: estaba en `/home/claude/harness` (FUERA del repo, se puede perder). Hay que moverlo a `scripts/qa/`.
+- Pruebas: `npm run verify` (`scripts/verify.mjs`) corre un humo con Playwright contra la vista previa: 8 páginas a 1440 y 390 sin errores ni desborde, bola de cuadros perezosa, simulador, header que se esconde, movimiento reducido sin Three.js y recarga de secciones del editor. Requiere `npm i -D playwright` (y `CHROME_PATH` si no se descargan los navegadores de Playwright).
 
 ### Estado por sección de la home
 
@@ -42,9 +42,9 @@ Actualizado: 2026-11-19. Para abrir una conversación nueva sin perder contexto.
 | Hero | Bien | Bolsa cerrada, se abre, interior con granos, un grano salta y aterriza en fondo claro. Etapa "macro" eliminada por fea. Pin de 380% |
 | Historia | Funciona | La menos trabajada visualmente |
 | Anatomía | Bien (fusionada en el hero, 2026-11-19) | Ya no es sección aparte: es la misma escena pineada del hero. Bolsa cerrada → bolsa abierta con zoom → el grano salta → el fondo se aclara → ese mismo grano gira (72 cuadros WebP), se abre en corte y salen 4 datos uno a uno con líneas; móvil una tarjeta a la vez. Solo hay 2 fotos: bolsa cerrada y bolsa abierta de cerca (ajuste "Image 2" del Hero); la bolsa cerrada hace zoom hasta calzar con la abierta y esta aparece encima sin salto. El giro y el corte nunca se ven a la vez. Todo en `hero.liquid`, `hero-scene.js` y `base.css` |
-| Simulador de tueste | **Débil** | Usa grano 3D procedural que a tamaño grande se ve grumoso; no combina con las fotos reales |
+| Simulador de tueste | Mejorado (2026-11-29) | Etapas, temperaturas, notas y barras vienen de los bloques del editor; funciona también con movimiento reducido (sin Three.js). El grano 3D procedural sigue siendo lo más débil visualmente |
 | Catálogo | Bien | Pared con 4 nichos; la luz se enciende con hover (escritorio) o al deslizar (móvil); sin foto dibuja una pared CSS |
-| Header / footer | Mínimos | Solo marca y menú; el footer está desactivado en la home; no hay carrito |
+| Header / footer | Hechos (sección 15) | El header se esconde al bajar y vuelve al subir; logo y favicon editables |
 
 Páginas existentes: `templates/index.json` (landing de impacto) y `templates/product.json` (página de producto, 2026-11-20) `templates/cart.json` (carrito) y `templates/collection.json` (colección, 2026-11-22). Faltan list-collections, page, blog, article, search, 404, password, gift_card.
 
@@ -293,3 +293,17 @@ Con la misma franja de escena (`.scene--band`) y el estilo E. Archivos nuevos:
 - **Accesibilidad** (axe-core WCAG2 A/AA + best-practice, 1440 y 390, 8 páginas: inicio, producto, colección, carrito, artículo, búsqueda, contacto, colecciones): 0 violaciones tras corregir: barras del simulador sin `role="progressbar"`, `aria-label` en `div` de la frase de historia (ahora `role="group"`, también en `story-scene.js`), orden de encabezados en rejillas (el snippet `product-card` acepta `heading_tag`; colección y búsqueda usan `h2`, relacionados y catálogo `h3`), `select` de orden sin nombre en móvil, y el scroller del catálogo ahora es región enfocable con etiqueta. Pendiente menor: los textos del simulador (Acidity/Body/Sweetness, Temperature) siguen en inglés fijo dentro de la sección, no en locales.
 - **Rendimiento**: JS ~147 KB por página (el chunk del simulador, 565 KB, solo carga en la home), CSS 37–80 KB. El peso real de imágenes en el simulador viene de las fotos demo (`hero-far.jpg` 862 KB, `catalog-wall.jpg` 507 KB); en Shopify salen de `image_picker` con `image_url` y srcset, así que dependerá de lo que suba el comprador. Para el demo público, comprimir esas fotos antes de subirlas. Falta medir Lighthouse sobre una tienda real (el simulador no sirve para LCP/CLS).
 - Pendiente de M5: prueba en dispositivos reales, Lighthouse en tienda de desarrollo y revisar `shop.url` en JSON-LD con un dominio real.
+
+## 19. Pulido, accesibilidad y robustez (2026-11-29 y 30)
+
+- **UX/UI**: CTA principal (y secundario opcional) en el hero con pista de scroll; catálogo con tarjetas enlazadas (`product` picker o enlace propio); contraste del catálogo sin luz y de placeholders del footer a 4,5:1 o más; reseñas ocultas si no hay ninguna (las de ejemplo se quitaron de `product.json`); estadísticas de la historia sin cifras inventadas.
+- **Ajustes del tema**: grupo "Brand" (logo, ancho, favicon; sin favicon sale un grano SVG con el color de acento) y grupo "Typography" (casilla para usar `font_picker` en vez de las fuentes autoalojadas). `home` (`index.json`) trae bloques reales para hero, historia, simulador y catálogo.
+- **Header**: `src/header.js` lo esconde al bajar y lo devuelve al subir; se queda abierto con el menú abierto o con foco dentro.
+- **Catálogo**: máscaras en los bordes del carrusel (móvil) y de la pared (escritorio) para que no se vea cortado.
+- **Cuadros del grano**: los 72 cuadros ya no se bajan al cargar; solo cuando hay intención de scroll (wheel, touch, teclado).
+- **Simulador sin movimiento**: con `prefers-reduced-motion` o `?motion=off` ahora responde (antes `boot()` salía sin iniciar nada). El código 3D se importa dinámico dentro de `simulator-scene.js`: el chunk del simulador pasó de 565 KB a 3,5 KB, y Three.js solo baja en modo completo.
+- **Editor de Shopify**: `src/main.js` lleva un mapa elemento a `destroy`. En `shopify:section:unload` destruye solo esa sección; en `shopify:section:load` vuelve a observarla e iniciarla y refresca ScrollTrigger. Antes, cualquier cambio de ajuste mataba todas las escenas. `npm run verify` lo prueba simulando el ciclo unload, reemplazo, load.
+- **Seguridad**: `story-scene.js` ya no usa `innerHTML` (texto del comerciante); se construye con `createElement` y `textContent`. Los demás `innerHTML` que quedan solo vacían un SVG o copian HTML de un endpoint de Shopify del mismo origen.
+- **Vista previa local**: el simulador de Liquid ya es estricto, igual que Shopify: no rellena bloques de presets en secciones de plantillas JSON sin `blocks`.
+- **Pendiente real**: `theme_author`, `theme_documentation_url` y `theme_support_url` en `config/settings_schema.json` siguen con valores de ejemplo ("Your Studio", example.com); Theme Check exige que existan. Falta el nombre del estudio y las URLs reales. Tampoco hay Lighthouse real, prueba en teléfono ni en webviews de Instagram/Facebook/Pinterest.
+- Los archivos compilados (`theme/assets/main.js`, `chunk-*.js`) están en git y cambian de nombre en cada build: se commitean junto con el código fuente.
