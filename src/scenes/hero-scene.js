@@ -110,7 +110,7 @@ export function init(section, state, effective) {
     { x: -0.449, y: 0.03 },   // slot 0: outer left rim (silver skin)
     { x: 0.033,  y: -0.12 },  // slot 1: the crease
     { x: -0.161, y: 0.148 },  // slot 2: porous interior
-    { x: 0.257,  y: 0.283 },  // slot 3: glossy outer shell
+    { x: 0.173,  y: 0.19 },   // slot 3: glossy outer shell (kept inside the bean: 0.257,0.283 fell outside its outline)
   ];
 
 
@@ -200,7 +200,10 @@ export function init(section, state, effective) {
     const sw = anat.clientWidth, sh = anat.clientHeight;
     svg.setAttribute('viewBox', `0 0 ${sw} ${sh}`);
     const size = cutoutBox.offsetWidth;
-    const cx = sw / 2, cy = sh / 2;
+    // bean centre in the pinned scene (layout metrics: offset* ignore GSAP transforms), so a CSS offset of the bean is followed
+    const wrap = cutoutBox.offsetParent;
+    const cx = sw / 2 + (cutoutBox.offsetLeft + size / 2 - (wrap ? wrap.clientWidth / 2 : sw / 2));
+    const cy = sh / 2 + (cutoutBox.offsetTop + cutoutBox.offsetHeight / 2 - (wrap ? wrap.clientHeight / 2 : sh / 2));
     cards.forEach((card, i) => {
       const l = lines[i]; if (!l) return;
       const slot = parseInt(card.dataset.slot, 10) % 4;
@@ -209,7 +212,9 @@ export function init(section, state, effective) {
       const left = slot % 2 === 0;
       const ex = left ? card.offsetLeft + card.offsetWidth + 10 : card.offsetLeft - 10;
       const ey = card.offsetTop + 22;
-      l.path.setAttribute('points', `${ax},${ay} ${ax + (left ? -1 : 1) * 40},${ey} ${ex},${ey}`);
+      // elbow 40px from the anchor, or halfway to the card when the card sits close to the bean (narrow windows)
+      const gap = Math.max(8, Math.min(40, Math.abs(ax - ex) / 2));
+      l.path.setAttribute('points', `${ax},${ay} ${ax + (left ? -1 : 1) * gap},${ey} ${ex},${ey}`);
       l.dot.setAttribute('cx', ax); l.dot.setAttribute('cy', ay);
       l.len = l.path.getTotalLength();
       l.path.style.strokeDasharray = l.len;
@@ -251,8 +256,11 @@ export function init(section, state, effective) {
 
     // 19–34%: a bean jumps out of the open bag, arcs toward the camera and lands in the middle
     if (cutoutBox) {
-      const startX = () => geo().mouth.x - W() / 2;
-      const startY = () => geo().mouth.y - H() / 2;
+      // the bean's resting centre (it may sit a little below the middle of the screen, see --bean-dy)
+      const restX = () => cutoutBox.offsetLeft + cutoutBox.offsetWidth / 2;
+      const restY = () => cutoutBox.offsetTop + cutoutBox.offsetHeight / 2;
+      const startX = () => geo().mouth.x - restX();
+      const startY = () => geo().mouth.y - restY();
       gsap.set(cutoutBox, { opacity: 0 });
       tl.fromTo(cutoutBox, { opacity: 0 }, { opacity: 1, duration: 0.02, ease: 'none' }, 0.19);
       tl.fromTo(cutoutBox, { x: startX, scale: 0.12, rotation: -50 },
@@ -308,9 +316,9 @@ export function init(section, state, effective) {
     const st = ScrollTrigger.create({
       trigger: section,
       start: 'top top',
-      end: '+=900%',
+      end: '+=700%',   // was 900%: nine screens for one scene felt like being stuck on the last frame
       pin: true,
-      scrub: 1.2,
+      scrub: 0.8,
       animation: tl,
       anticipatePin: 1,
       invalidateOnRefresh: true,

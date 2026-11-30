@@ -87,12 +87,14 @@ function makeBeanGeometry({ wrinkle, size, creaseDepth, creaseOpen, baseColor, s
 
 // ── Roast stages ──────────────────────────────────────────────────────────────
 
+// spec/env: how much light the surface throws back. Darker roasts must read darker, so they reflect LESS
+// (a glossy near-black bean under a cool fill light otherwise turns grey and looks lighter than a medium roast).
 const STAGES = [
-  { name: 'Secado',        color: '#6F7A4C', rough: 0.74, coat: 0.0,  wrinkle: 0.05, size: 0.9,  depth: 0.07, open: 0.05  },
-  { name: 'Maillard',      color: '#8A6338', rough: 0.64, coat: 0.04, wrinkle: 0.09, size: 0.98, depth: 0.09, open: 0.06  },
-  { name: 'Primer crack',  color: '#43271A', rough: 0.46, coat: 0.2,  wrinkle: 0.14, size: 1.06, depth: 0.14, open: 0.05  },
-  { name: 'Segundo crack', color: '#2A160D', rough: 0.38, coat: 0.28, wrinkle: 0.17, size: 1.1,  depth: 0.12, open: 0.085 },
-  { name: 'Oscuro',        color: '#150C08', rough: 0.28, coat: 0.5,  wrinkle: 0.2,  size: 1.12, depth: 0.13, open: 0.09  },
+  { name: 'Secado',        color: '#6F7A4C', rough: 0.74, coat: 0.0,  wrinkle: 0.05, size: 0.9,  depth: 0.07, open: 0.05,  spec: 1,    env: 0.75 },
+  { name: 'Maillard',      color: '#8A6338', rough: 0.64, coat: 0.04, wrinkle: 0.09, size: 0.98, depth: 0.09, open: 0.06,  spec: 1,    env: 0.75 },
+  { name: 'Primer crack',  color: '#43271A', rough: 0.46, coat: 0.2,  wrinkle: 0.14, size: 1.06, depth: 0.14, open: 0.05,  spec: 0.85, env: 0.7  },
+  { name: 'Segundo crack', color: '#33190E', rough: 0.52, coat: 0.1,  wrinkle: 0.17, size: 1.1,  depth: 0.12, open: 0.085, spec: 0.55, env: 0.55 },
+  { name: 'Oscuro',        color: '#26130B', rough: 0.56, coat: 0.08, wrinkle: 0.2,  size: 1.12, depth: 0.13, open: 0.09,  spec: 0.5,  env: 0.5  },
 ];
 
 // ── Public API ────────────────────────────────────────────────────────────────
@@ -140,7 +142,9 @@ export function createBean(opts = {}) {
     clearcoat: stage.coat,
     clearcoatRoughness: 0.35,
     metalness: 0,
-    envMapIntensity: 0.75,
+    envMapIntensity: stage.env,
+    specularIntensity: stage.spec,
+    specularColor: new THREE.Color('#ffe3c4'), // warm highlights (a cool one reads as grey on a dark bean)
   });
 
   const mesh = new THREE.Mesh(geo1, mat);
@@ -166,6 +170,8 @@ export function updateBeanStage(bean, stageIndex, t) {
 
   bean.material.roughness = THREE.MathUtils.lerp(sA.rough, sB.rough, t);
   bean.material.clearcoat = THREE.MathUtils.lerp(sA.coat, sB.coat, t);
+  bean.material.specularIntensity = THREE.MathUtils.lerp(sA.spec, sB.spec, t);
+  bean.material.envMapIntensity = THREE.MathUtils.lerp(sA.env, sB.env, t);
 
   const colorA = new THREE.Color(sA.color);
   const colorB = new THREE.Color(sB.color);

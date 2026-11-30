@@ -395,7 +395,7 @@ html[data-depth="off"] .hero__vignette { display: none !important; }
 .hero__mist { position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(180deg, transparent, rgba(20,17,15,.75)); }
 
 /* Simulator: canvas on top, slider below it */
-.roast-sim__canvas-col { min-height: 520px; display: flex; flex-direction: column; justify-content: flex-end; }
+.roast-sim__canvas-col { min-height: clamp(400px, 72vh, 520px); display: flex; flex-direction: column; justify-content: flex-end; }
 .roast-sim__canvas-col .stage-canvas { bottom: 6.5rem; height: auto; }
 .roast-sim__slider-wrap { position: relative; z-index: 2; }
 @media (max-width: 768px) { .roast-sim__canvas-col { min-height: 420px; } }
@@ -449,11 +449,16 @@ html.js-motion[data-motion-effective="full"] .hero__cutout .bean-box__shadow { o
 
 /* Full motion: the anatomy is an overlay of the pinned hero, above the wash and the bean */
 html.js-motion[data-motion-effective="full"] .hero__anat { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
-html.js-motion[data-motion-effective="full"] .anat__head { position: absolute; top: 8vh; left: 0; right: 0; text-align: center; opacity: 0; }
-html.js-motion[data-motion-effective="full"] .anat__card { position: absolute; width: min(22rem, 38vw); opacity: 0; }
+html.js-motion[data-motion-effective="full"] .anat__head { position: absolute; top: max(8vh, calc(var(--hero-offset, 7rem) + .5rem)); left: 0; right: 0; text-align: center; opacity: 0; } /* never under the sticky header, which comes back when scrolling up */
+@media (min-width: 900px) {
+  /* leave room for the heading above the bean on short, wide windows */
+  html.js-motion[data-motion-effective="full"] .hero { --bean-size: clamp(180px, min(62vh, 38vw, calc(100vh - 2 * var(--hero-offset, 7rem) - 120px)), 620px); --bean-dy: min(5vh, 48px); }
+  html.js-motion[data-motion-effective="full"] .hero__cutout { top: calc(50% + var(--bean-dy, 0px)); } /* the bean sits a little low so the heading above it clears the header */
+}
+html.js-motion[data-motion-effective="full"] .anat__card { position: absolute; width: min(22rem, 25vw); opacity: 0; }
 html.js-motion[data-motion-effective="full"] .anat__static-bean { display: none; }
-html.js-motion[data-motion-effective="full"] .anat__card[data-slot="0"] { left: 5vw; top: 26%; text-align: right; }
-html.js-motion[data-motion-effective="full"] .anat__card[data-slot="1"] { right: 5vw; top: 20%; }
+html.js-motion[data-motion-effective="full"] .anat__card[data-slot="0"] { left: 5vw; top: max(26%, calc(var(--hero-offset, 7rem) + 7.5rem)); text-align: right; } /* top cards stay clear of the heading on short windows */
+html.js-motion[data-motion-effective="full"] .anat__card[data-slot="1"] { right: 5vw; top: max(28%, calc(var(--hero-offset, 7rem) + 7.5rem)); } /* below the heading so its leader line never crosses the title */
 html.js-motion[data-motion-effective="full"] .anat__card[data-slot="2"] { left: 5vw; bottom: 20%; text-align: right; }
 html.js-motion[data-motion-effective="full"] .anat__card[data-slot="3"] { right: 5vw; bottom: 16%; }
 html.js-motion[data-motion-effective="full"] .hero__cutout { opacity: 0; }

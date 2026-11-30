@@ -76,8 +76,10 @@ export function init(section, state, effective) {
     });
 
     // The 3D bean has its own 5 looks (green to dark): map the same slider value onto them
-    const braw = v * 4 + 1e-6;
-    const bStage = Math.min(Math.floor(braw), 4);
+    // (updateBeanStage blends stage i with i+1, so the last segment is 3 -> 4 with t reaching 1. Using stage 4 with t=0
+    // here made the bean snap back to the "second crack" look at the very end of the slider.)
+    const braw = v * 4;
+    const bStage = Math.min(Math.floor(braw), 3);
     return { stageIdx: bStage, t: clamp(braw - bStage, 0, 1) };
   }
 
