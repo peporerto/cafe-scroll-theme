@@ -216,7 +216,7 @@ html.js-motion .story__stat { opacity: 0; transform: translateY(1.5rem); }
   background: radial-gradient(circle, #43271A 0%, #E6E4DE 70%);
   border-radius: 16px;
 }
-html.js-motion .roast-sim__canvas.is-active ~ .roast-sim__fallback { display: none; }
+html.js-motion .roast-sim__canvas-col.is-3d-active .roast-sim__fallback { display: none; } /* the shared 3D stage owns this column now: hide the still photo under it */
 .roast-sim__canvas:not(.is-active) { display: none; }
 
 .roast-sim__slider-wrap {
