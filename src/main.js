@@ -32,7 +32,14 @@ const state = {
 
 async function boot() {
   if (effectiveMotion === 'off') {
-    // Off mode: plain HTML, static fallback images, no Lenis, no Three.js
+    // Off mode: plain HTML, static fallback images, no Lenis, no Three.js.
+    // The simulator still works with plain DOM (its 3D code is a separate lazy chunk, not loaded here).
+    const sims = document.querySelectorAll('.roast-sim');
+    if (sims.length) {
+      import('./scenes/simulator-scene.js').then((m) => sims.forEach((el) => {
+        try { m.init(el, state, 'off'); } catch (e) { console.error('[scene-init] simulator:', e); }
+      }));
+    }
     return;
   }
 

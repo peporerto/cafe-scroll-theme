@@ -30,14 +30,29 @@ function bind(header) {
     window.matchMedia('(min-width: 900px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
   }
 
+  // The header (with the announcement bar) is sticky. It slides away while scrolling down, so the pinned
+  // scenes get the whole screen, and comes back as soon as the visitor scrolls up.
+  const group = header.closest('.shopify-section-group-header-group') || header.parentElement;
   let ticking = false;
+  let lastY = window.scrollY;
+  const update = () => {
+    const y = Math.max(0, window.scrollY);
+    const dy = y - lastY;
+    header.classList.toggle('is-scrolled', y > 8);
+    const keepOpen = header.classList.contains('is-open') || header.contains(document.activeElement);
+    if (keepOpen || y < 120 || dy < -4) group.classList.remove('is-hidden');
+    else if (dy > 4) group.classList.add('is-hidden');
+    if (Math.abs(dy) > 4) lastY = y;
+    ticking = false;
+  };
   const onScroll = () => {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(() => { header.classList.toggle('is-scrolled', window.scrollY > 8); ticking = false; });
+    requestAnimationFrame(update);
   };
   window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  header.addEventListener('focusin', () => group.classList.remove('is-hidden'));
+  update();
 }
 
 const init = (scope = document) => scope.querySelectorAll('.site-header').forEach(bind);

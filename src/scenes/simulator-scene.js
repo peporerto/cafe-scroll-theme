@@ -5,9 +5,6 @@
  */
 
 import { gsap } from 'gsap';
-import * as THREE from 'three';
-import { initStage, getStage } from '../stage.js';
-import { createBean, updateBeanStage, destroyBean } from '../bean.js';
 
 function lerp(a, b, t) { return a + (b - a) * t; }
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
@@ -107,6 +104,21 @@ export function init(section, state, effective) {
   }
 
   // ── 3D mode ───────────────────────────────────────────────────────────────
+  // Three.js (about 565 KB) is only fetched here, so 'off' mode never downloads it.
+  let destroyed = false;
+  let destroy3d = null;
+  Promise.all([import('../stage.js'), import('../bean.js')]).then(([stageMod, beanMod]) => {
+    if (destroyed) return;
+    destroy3d = start3d(stageMod, beanMod);
+  }).catch((err) => console.error('[simulator] 3D failed to load:', err));
+
+  return function destroy() {
+    destroyed = true;
+    if (destroy3d) destroy3d();
+    destroyers.forEach(fn => { try { fn(); } catch {} });
+  };
+
+  function start3d({ initStage, getStage }, { createBean, updateBeanStage, destroyBean }) {
   if (!window.__stageInited) {
     initStage();
     window.__stageInited = true;
@@ -199,10 +211,9 @@ export function init(section, state, effective) {
     destroyers.push(() => section.removeEventListener('mousemove', onMove));
   }
 
-  // ── Destroy ───────────────────────────────────────────────────────────────
-  return function destroy() {
+  return function destroy3dScene() {
     if (canvasCol) canvasCol.classList.remove('is-3d-active');
-    destroyers.forEach(fn => { try { fn(); } catch {} });
     destroyBean(bean);
   };
+  }
 }

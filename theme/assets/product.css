@@ -175,7 +175,7 @@
   .pdp { padding-bottom: 7rem; }
   .pdp__scene { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; min-height: 0; padding-bottom: 2.5rem; }
   .pdp__crumbs, .pdp__headline, .pdp__panel { grid-column: 1; grid-row: auto; }
-  .pdp__card { position: relative; top: auto; left: auto; justify-self: center; width: min(62%, 17rem); margin: .5rem 0 0; --k: 0; --s: -.04; --t: rotate(-3deg); }
+  .pdp__card { position: relative; top: auto; left: auto; justify-self: center; width: min(62%, 17rem); margin: .5rem 0 2rem; --k: 0; --s: -.04; --t: rotate(-3deg); }
   .pdp__headline { align-self: start; margin-top: -1rem; gap: 1rem; }
   .pdp__title { font-size: clamp(2.6rem, 14vw, 4.2rem); }
   .pdp__panel { margin-top: 1.75rem; padding: 1.25rem; }
