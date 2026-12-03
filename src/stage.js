@@ -72,8 +72,8 @@ export function initStage() {
   key.position.set(-4, 7, 6);
   key.castShadow = true;
   key.shadow.mapSize.set(
-    isMobile ? 1024 : 2048,
-    isMobile ? 1024 : 2048
+    isMobile ? 512 : 1024,
+    isMobile ? 512 : 1024
   );
   key.shadow.radius = 6;
   key.shadow.camera.left = -9;
@@ -142,7 +142,7 @@ export function initStage() {
   scene.add(floor);
 
   // ── Visibility via IntersectionObserver ───────────────────────────────────
-  let isVisible = true;
+  let isVisible = false; // becomes true once a scene is attached and on screen
   let _observer = null;
   let _ro = null;
 
@@ -156,7 +156,13 @@ export function initStage() {
   }
 
   // ── Render loop via GSAP ticker ───────────────────────────────────────────
+  let _lastRender = 0;
   function onTick(time, deltaTime) {
+    // Off screen (or nothing attached yet): no particle work and no render
+    if (!isVisible) return;
+    // ~30 fps is plenty for a slow particle drift and halves the GPU/CPU cost on weak machines
+    if (time - _lastRender < 0.032) return;
+    _lastRender = time;
     // deltaTime is in ms, convert to seconds
     const delta = deltaTime / 1000;
     // Drift particles
@@ -165,29 +171,31 @@ export function initStage() {
       if (ptPositions[i * 3 + 1] > 2) ptPositions[i * 3 + 1] = -2;
     }
     ptGeo.attributes.position.needsUpdate = true;
-
-    if (isVisible) {
-      renderer.render(scene, camera);
-    }
+    renderer.render(scene, camera);
   }
 
   gsap.ticker.add(onTick);
 
   // ── attachTo ──────────────────────────────────────────────────────────────
-  function attachTo(containerEl) {
-    containerEl.appendChild(canvas);
-    const w = canvas.clientWidth || containerEl.clientWidth || window.innerWidth;
-    const h = canvas.clientHeight || containerEl.clientHeight || window.innerHeight;
+  // Resizing reallocates the drawing buffer (MSAA, shadows...), which is expensive: only do it when the size really changed.
+  let _w = 0, _h = 0;
+  function resizeTo(w, h) {
+    if (!w || !h || (w === _w && h === _h)) return;
+    _w = w; _h = h;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
+  }
+
+  function attachTo(containerEl) {
+    containerEl.appendChild(canvas);
+    resizeTo(
+      canvas.clientWidth || containerEl.clientWidth || window.innerWidth,
+      canvas.clientHeight || containerEl.clientHeight || window.innerHeight
+    );
     observeParent(containerEl);
     if (_ro) _ro.disconnect();
-    _ro = new ResizeObserver(() => {
-      const W = canvas.clientWidth, H = canvas.clientHeight;
-      if (!W || !H) return;
-      camera.aspect = W / H; camera.updateProjectionMatrix(); renderer.setSize(W, H, false);
-    });
+    _ro = new ResizeObserver(() => resizeTo(canvas.clientWidth, canvas.clientHeight));
     _ro.observe(canvas);
   }
 

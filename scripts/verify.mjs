@@ -88,6 +88,29 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await ctx.close();
 }
 
+// 2b. Forced 3D (?3d=1): the bean builds without blocking, the stage takes over the column, no errors.
+//     Without ?3d=1 a machine with software WebGL (like this headless Chrome) skips 3D on purpose.
+{
+  const { ctx, page, errs } = await open();
+  await page.goto(BASE + '/?3d=1', { waitUntil: 'load' }); await page.waitForTimeout(800);
+  await page.evaluate(() => document.querySelector('.roast-sim__canvas-col').scrollIntoView({ block: 'center' }));
+  const active = await page.waitForFunction(() => document.querySelector('.roast-sim__canvas-col')?.classList.contains('is-3d-active'), null, { timeout: 45000 }).then(() => true).catch(() => false);
+  check('?3d=1: 3D stage takes over the simulator column', active);
+  await page.evaluate(() => { const r = document.querySelector('.roast-sim__range'); r.value = 1; r.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.waitForTimeout(500);
+  check('?3d=1: no JS errors', errs.length === 0, errs[0] || '');
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open();
+  await page.goto(BASE + '/', { waitUntil: 'load' }); await page.waitForTimeout(800);
+  await page.evaluate(() => document.querySelector('.roast-sim').scrollIntoView()); await page.waitForTimeout(1500);
+  const sw = await page.evaluate(() => document.querySelector('.roast-sim').classList.contains('roast-sim--no3d'));
+  // headless Chrome here renders in software: 3D must be skipped (and the photo stays). On a real GPU this is simply false.
+  console.log(`INFO  software WebGL detected: ${sw}`);
+  await ctx.close();
+}
+
 // 3. Reduced motion: no Three.js, simulator still works, text intact
 {
   const { ctx, page, errs, reqs } = await open({ reducedMotion: 'reduce' });
