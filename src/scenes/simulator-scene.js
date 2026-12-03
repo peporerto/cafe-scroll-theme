@@ -55,13 +55,22 @@ export function init(section, state, effective) {
   }));
   const LAST = Math.max(STAGES.length - 1, 0);
 
+  // Where the slider starts: the stage the markup marks as active (the middle block). Computed exactly, because
+  // the <input> rounds its value to its step (0.01) and a stage like 1/3 would land just short of its own boundary.
+  const startIdx = [...stageButtons].findIndex((b) => b.classList.contains('roast-sim__stage-btn--active'));
+  const START = LAST && startIdx >= 0 ? startIdx / LAST : 0.5;
+  if (rangeInput) rangeInput.value = START;
+
   // ── DOM updater (used by both off and full modes) ─────────────────────────
   function updateDOM(val) {
     const v = clamp(val, 0, 1);
     if (!STAGES.length) return { stageIdx: 0, t: 0 };
 
     // Position along the merchant's stages (any count)
-    const raw      = v * LAST + 1e-6;
+    // GSAP rounds the numbers it tweens to 6 decimals, so a stage like 2/7 arrives as 1.999998 and would count as the
+    // stage before it. Anything within 1e-4 of a whole number is snapped to it (the slider's own step is 0.01).
+    const scaled   = v * LAST;
+    const raw      = Math.abs(scaled - Math.round(scaled)) < 1e-4 ? Math.round(scaled) : scaled;
     const stageIdx = Math.min(Math.floor(raw), LAST);
     const t        = LAST ? clamp(raw - stageIdx, 0, 1) : 0;
     const nextIdx  = Math.min(stageIdx + 1, LAST);
@@ -111,7 +120,7 @@ export function init(section, state, effective) {
       const onInput = () => updateDOM(parseFloat(rangeInput.value));
       rangeInput.addEventListener('input', onInput);
       destroyers.push(() => rangeInput.removeEventListener('input', onInput));
-      updateDOM(parseFloat(rangeInput.value || '0.5'));
+      updateDOM(START);
     }
 
     stageButtons.forEach(btn => {
@@ -200,7 +209,7 @@ export function init(section, state, effective) {
   gsap.to(canvas, { opacity: 1, duration: 0.3, delay: 0.1 });
 
   // Current slider value
-  let currentVal = parseFloat(rangeInput?.value ?? '0.5');
+  let currentVal = START;
 
   // ── Slider ────────────────────────────────────────────────────────────────
   if (rangeInput) {

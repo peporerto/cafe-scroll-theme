@@ -1,6 +1,6 @@
 # Notas de licencias
 
-Revisado el 2026-11-30. No es asesoría legal.
+Revisado el 2026-12-03. No es asesoría legal.
 
 ## Por qué no usamos Skeleton
 
@@ -16,15 +16,19 @@ Si algún día quieres partir de Skeleton o de Dawn, pregunta primero por escrit
 |---|---|---|
 | three | MIT | Se incluye empaquetado en el tema |
 | lenis | MIT | Se incluye empaquetado en el tema |
-| gsap | "Standard no charge license" de GSAP | Uso comercial gratis con su licencia estándar. Confirmar por escrito con GreenSock si el comerciante final puede configurar efectos de animación desde el editor del tema Shopify (campos de ajustes de tema). |
+| gsap (y ScrollTrigger) | "Standard 'No Charge' GSAP License" (Webflow), vigente desde 2025-04-30 | Gratis, incluido el uso comercial. No cubre explícitamente empaquetarlo en un tema vendido a terceros: ver detalle abajo. |
 | Bricolage Grotesque, DM Sans (autoalojadas en `theme/assets/font-*.woff2`) | SIL OFL 1.1 | Textos de licencia en `docs/LICENSE-*.txt`; incluirlos en el ZIP de venta |
 | esbuild, liquidjs, @shopify/cli | MIT | Solo herramientas de desarrollo, no se distribuyen |
 
-### Detalle de Licencia GSAP (GreenSock)
+### Detalle de Licencia GSAP (Webflow)
 
-GSAP y su plugin ScrollTrigger están integrados bajo la Licencia Estándar de GSAP ("Standard 'No Charge' License").
-- **Uso comercial estándar**: Gratuito en sitios web comerciales, tiendas de comercio electrónico y temas de Shopify estándar, siempre que no se cobre una tarifa de suscripción periódica a múltiples usuarios finales específicamente por acceder al software animado.
-- **Configuración desde el Editor de Shopify**: Dado que el tema permite al comerciante seleccionar opciones de movimiento (`motion_level`) y efectos de profundidad (`depth_effects`) mediante controles nativos del editor de temas de Shopify, se recomienda obtener confirmación por escrito de GreenSock (licensing@greensock.com) antes de distribuir comercialmente a terceros, verificando que la exposición de dichos ajustes no se clasifique como herramienta de creación visual sujeta a la licencia comercial "Business Green".
+Fuente: https://gsap.com/community/standard-license/ (vigente desde 2025-04-30, última modificación 2025-05-30). Webflow compró GreenSock y hizo gratis GSAP y todos sus plugins, incluido el uso comercial.
+
+- **Ya no aplican** la licencia "Business Green" ni la condición de cobrar suscripciones que decía la versión anterior de esta nota. No aparecen en la licencia vigente.
+- **Prohibido** (requiere consentimiento escrito): usar GSAP en herramientas que dejen a los usuarios crear animaciones visuales sin código y compitan con Webflow; hacer ingeniería inversa para crear productos competidores; quitar o alterar avisos de propiedad o marca de GSAP.
+- **No dice nada** sobre empaquetar GSAP dentro de un producto que se vende a terceros (nuestro caso: un tema de Shopify en Etsy). Su propia FAQ pide escribir a GSAP si hay duda sobre si un producto es un uso prohibido.
+- **Nuestro caso**: `motion_level` y `depth_effects` en el editor del tema solo eligen la intensidad (completo, reducido, apagado). No permiten crear ni editar animaciones, así que no parece un "constructor visual de animaciones". Es una lectura nuestra, no una confirmación: antes de vender, escribir a GSAP describiendo el caso y guardar la respuesta por escrito.
+- **Avisos**: el build debe conservar los comentarios de licencia de GSAP, three y lenis (`legalComments: 'eof'` en `scripts/build.mjs`). MIT exige conservar el aviso de copyright en las copias.
 
 ## Activos
 

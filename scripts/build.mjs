@@ -20,7 +20,7 @@ const options = {
   format: 'esm',
   target: 'es2020',
   minify: true,
-  legalComments: 'none',
+  legalComments: 'eof',
   chunkNames: 'chunk-[name]-[hash]',
   logLevel: 'info',
 };

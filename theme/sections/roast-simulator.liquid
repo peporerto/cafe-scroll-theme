@@ -1,5 +1,13 @@
 {%- liquid
-  assign mid = section.blocks.size | minus: 1 | divided_by: 2
+  # Starting stage = the middle block, for any number of blocks.
+  # Stage i of n sits at i / (n - 1) along the slider, so the slider starts on it and the text printed here matches the script.
+  assign last = section.blocks.size | minus: 1
+  assign mid = 0
+  assign start_value = 0.5
+  if last > 0
+    assign mid = last | divided_by: 2 | floor
+    assign start_value = mid | times: 1.0 | divided_by: last | round: 2
+  endif
   assign mid_block = section.blocks[mid]
 -%}
 <section
@@ -40,7 +48,7 @@
             min="0"
             max="1"
             step="0.01"
-            value="0.5"
+            value="{{ start_value }}"
           >
         </div>
       </div>
