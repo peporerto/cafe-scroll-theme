@@ -7,6 +7,19 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {%- comment -%}
+      Same motion decision as src/main.js, made before the first paint. main.js is a deferred module and arrives after the
+      page is first drawn; without this the visitor first sees the no-JS layout and the page then jumps into the pinned one.
+      main.js still sets both values itself, so a failure here changes nothing.
+    {%- endcomment -%}
+    <script>
+      try {
+        var r = document.documentElement;
+        var m = new URLSearchParams(location.search).get('motion') || r.dataset.motion || 'full';
+        r.dataset.motionEffective = (matchMedia('(prefers-reduced-motion: reduce)').matches || m === 'off') ? 'off' : m;
+        r.classList.add('js-motion');
+      } catch (e) {}
+    </script>
     <link rel="canonical" href="{{ canonical_url }}">
     <title>{{ page_title }}</title>
     {%- if page_description != blank %}
