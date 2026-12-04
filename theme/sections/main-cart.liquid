@@ -11,9 +11,16 @@
   data-updated="{{ 'cart.updated' | t }}"
 >
   <div class="scene__band" aria-hidden="true">
-    {%- if section.settings.scene_image != blank %}
+    {%- liquid
+      # Same fallback as the other pages: the section's own photo, else the theme's "Default scene photo"
+      assign band_image = section.settings.scene_image
+      if band_image == blank
+        assign band_image = settings.scene_image
+      endif
+    -%}
+    {%- if band_image != blank %}
       {{
-        section.settings.scene_image
+        band_image
         | image_url: width: 2000
         | image_tag: class: 'scene__bg layer', loading: 'eager', widths: '1000,1500,2000', sizes: '100vw', alt: ''
       }}

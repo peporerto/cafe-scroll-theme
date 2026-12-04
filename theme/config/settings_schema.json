@@ -109,6 +109,12 @@
     "name": "Social media",
     "settings": [
       {
+        "type": "image_picker",
+        "id": "share_image",
+        "label": "Sharing image",
+        "info": "Shown when a link to your store is shared (WhatsApp, Facebook, X, iMessage). Used on pages without their own photo, such as the home page. 1200 x 630 px."
+      },
+      {
         "type": "url",
         "id": "social_instagram",
         "label": "Instagram"

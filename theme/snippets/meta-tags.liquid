@@ -5,6 +5,9 @@
   if request.page_type == 'product'
     assign og_image = product.featured_media.preview_image
   endif
+  if og_image == blank
+    assign og_image = settings.share_image
+  endif
 -%}
 <meta property="og:site_name" content="{{ shop.name | escape }}">
 <meta property="og:url" content="{{ canonical_url }}">
