@@ -318,6 +318,9 @@ export function init(section, state, effective) {
       start: 'top top',
       end: '+=700%',   // was 900%: nine screens for one scene felt like being stuck on the last frame
       pin: true,
+      // Mouse devices: Lenis drives the scroll, so pin with a transform. The default ('fixed') makes the browser report
+      // layout shifts when the pin starts and ends (CLS ~0.8). Touch devices keep 'fixed', which is steadier on native scroll.
+      pinType: window.matchMedia('(hover: hover) and (pointer: fine)').matches ? 'transform' : 'fixed',
       scrub: 0.8,
       animation: tl,
       anticipatePin: 1,
