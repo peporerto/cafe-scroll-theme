@@ -96,8 +96,9 @@ engine.registerTag('paginate', {
 
 const settingsSchema = JSON.parse(fs.readFileSync(path.join(T,'config/settings_schema.json'),'utf8'));
 const gsettings={}; for(const g of settingsSchema) for(const s of g.settings||[]) if(s.id) gsettings[s.id]=s.default;
-gsettings.scene_image={src:'/preview-images/hero-far.jpg',width:1376,height:768}; // preview: the demo photo as the default scene
+gsettings.scene_image={src:'/demo-photos/scenes/escena-por-defecto-bolsa-y-granos.jpg',width:1584,height:672}; // preview: the demo photo as the default scene
 const D='preview-images'; const has=f=>fs.existsSync(path.join(D,f)) ? '/'+D+'/'+f : undefined;
+const ph=f=>fs.existsSync(path.join('demo-photos',f)) ? '/demo-photos/'+f : undefined; // new AI demo photos (see demo-photos/README.md)
 const pick=(o)=>Object.fromEntries(Object.entries(o).filter(([,v])=>v));
 const imgs = {
   'featured-catalog': pick({ image_wall: has('catalog-wall.jpg') }),
@@ -113,10 +114,10 @@ function demoProduct(variantId){
   const variants=[]; let id=4100;
   for(const s of sizes) for(const g of grinds){ id++; variants.push({ id, title:`${s} / ${g}`, options:[s,g], option1:s, option2:g, price: s==='250 g'?1800:5600, compare_at_price: s==='1 kg'?6400:null, available: !(s==='1 kg' && g==='Espresso'), sku:`YRG-${id}`, unit_price: s==='250 g'?720:560, unit_price_measurement:{reference_value:100,reference_unit:'g'}, featured_media:{ id: g==='Filter'?902:901 } }); }
   const media=[
-    { id:901, media_type:'image', alt:'Closed coffee bag', src: has('product-bag-closed.jpg'), width:1000, height:1250 },
-    { id:902, media_type:'image', alt:'Open coffee bag with beans', src: has('product-bag-open.jpg'), width:960, height:1200 },
-    { id:903, media_type:'image', alt:'Coffee bag in the plantation', src: has('hero-far.jpg'), width:1376, height:768 },
-    { id:904, media_type:'image', alt:'Open bag on the hillside', src: has('hero-open.jpg'), width:1672, height:941 },
+    { id:901, media_type:'image', alt:'Closed coffee bag', src: ph('products/producto-a-frente.jpg'), width:918, height:1142 },
+    { id:902, media_type:'image', alt:'Open coffee bag with beans', src: ph('products/producto-b-abierta-granos.jpg'), width:918, height:1142 },
+    { id:903, media_type:'image', alt:'Pour-over coffee next to the bag', src: ph('products/producto-d-preparacion-horizontal.jpg'), width:914, height:706 },
+    { id:904, media_type:'image', alt:'Back of the coffee bag', src: ph('products/producto-c-trasera.jpg'), width:918, height:1142 },
   ];
   media.forEach(m=>m.preview_image={src:m.src});
   const current = variants.find(v=>v.id==variantId) || variants[0];
@@ -189,7 +190,7 @@ const COFFEES = [
   ['House Blend','Blend',1500,0,1800,true],['Swiss Water Decaf','Decaf',1850,0,0,true],['Tasting Box (4 x 100 g)','Gift',4900,0,0,true],
 ];
 function demoCollection(handle, q){
-  const imgs = ['product-bag-closed.jpg','product-bag-open.jpg','hero-far.jpg','hero-open.jpg'].map(f=>has(f));
+  const imgs = ['products/producto-a-frente.jpg','products/producto-b-abierta-granos.jpg','products/producto-c-trasera.jpg','products/producto-d-preparacion-horizontal.jpg'].map(ph);
   const ALL = COFFEES.map(([title,type,price,max,compare,available],i)=>{
     const media=[0,1].map(k=>({ id:100+i*2+k, media_type:'image', alt:title, preview_image:{ src: imgs[(i+k)%4] } }));
     const handleP = title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -237,6 +238,7 @@ export async function renderCollectionSection(id='main', handle='all', query='')
 
 
 // ---- demo content pages: collections list, blog + articles, search, page, contact, 404, password, gift card ----
+const ARTICLE_PHOTO={ 'product-bag-closed.jpg':'scenes/escena-barista-espresso.jpg', 'product-bag-open.jpg':'scenes/escena-tostadora.jpg', 'hero-open.jpg':'collections/coleccion-molino-manual.jpg', 'hero-far.jpg':'scenes/escena-por-defecto-bolsa-y-granos.jpg' };
 function demoSite(){
   const photo = (f)=> ({ src: has(f), width: 1200, height: 800, alt: '' });
   const topics = [['Brewing','Brew guide: pour-over that tastes like the farm','<p>Water temperature matters more than most people think. Start at <strong>94 °C</strong>, rinse the filter, and bloom for 40 seconds.</p><h2>Grind and ratio</h2><p>Medium-fine, 15 g of coffee to 250 ml of water. Pour in slow circles and finish by 2:45.</p><blockquote>If it tastes sour, grind finer. If it tastes bitter, grind coarser.</blockquote><h3>Troubleshooting</h3><ul><li>Sour: finer grind or hotter water.</li><li>Bitter: coarser grind or cooler water.</li><li>Flat: fresher beans.</li></ul><p>That is the whole method. Everything else is taste.</p>','hero-open.jpg','Maria Lopez'],
@@ -254,7 +256,7 @@ function demoSite(){
   const ARTICLES = topics.map(([tag,title,content,img,author],i)=>({
     object_type:'article', id:i+1, title, url:`/blogs/journal/${title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}`, author, tags:[tag],
     published_at:new Date(Date.UTC(2026,10,20-i*4)).toISOString(), content, excerpt_or_content:content.replace(/<[^>]+>/g,' ').slice(0,300),
-    image: has(img)?{ src:has(img), alt:title, width:1200, height:800 }:null, blog,
+    image: ph(ARTICLE_PHOTO[img])?{ src:ph(ARTICLE_PHOTO[img]), alt:title, width:1200, height:800 }:(has(img)?{ src:has(img), alt:title, width:1200, height:800 }:null), blog,
   }));
   return { blog, ARTICLES };
 }
@@ -265,7 +267,7 @@ function demoPageExtra(kind, opts={}){
   const urls = (base)=> Array.from({length:30},(_,i)=> i===0 ? base : `${base}?page=${i+1}`);
   const tag = opts.tag || null;
   if (kind==='list-collections'){
-    const imgsList=['hero-far.jpg','product-bag-open.jpg','hero-open.jpg','product-bag-closed.jpg'].map(has);
+    const imgsList=['collections/coleccion-cuchara-cobre-granos.jpg','collections/coleccion-molino-manual.jpg','products/producto-a-frente.jpg','products/producto-b-abierta-granos.jpg'].map(ph);
     const names=['Single origin','Blends','Decaf','Gift boxes','Brewing gear','Subscriptions','Merch'];
     const collections = names.map((t,i)=>({ title:t, url:`/collections/${t.toLowerCase().replace(/[^a-z0-9]+/g,'-')}`, products_count:[6,2,1,3,5,2,4][i], featured_image:{src:imgsList[i%4],width:900,height:1100}, products:[] }));
     return { collections, request:{...REQUEST,page_type:'list-collections',current_page:pageN,page_urls:urls('/collections')} };
@@ -333,9 +335,9 @@ export async function render(kind='index', opts={}){
   else if (!['index','product','cart'].includes(kind)) extra = demoPageExtra(kind, opts);
   const request = extra.request || {...REQUEST, page_type: kind};
   // the demo photos are lifestyle shots (not product shots on white), so the preview fills the frame and skips the blend
-  if (kind==='product') tpl.sections.main.settings={...tpl.sections.main.settings, image_fit:'cover', scene_image:{src:'/preview-images/hero-far.jpg',width:1376,height:768}};
-  if (kind==='collection') tpl.sections.main.settings={...tpl.sections.main.settings, image_fit:'cover', products_per_page:8, scene_image:{src:'/preview-images/hero-far.jpg',width:1376,height:768}};
-  if (kind==='cart') tpl.sections.main.settings={...tpl.sections.main.settings, scene_image:{src:'/preview-images/hero-open.jpg',width:1672,height:941}};
+  if (kind==='product') tpl.sections.main.settings={...tpl.sections.main.settings, image_fit:'cover', scene_image:{src:'/demo-photos/scenes/escena-por-defecto-bolsa-y-granos.jpg',width:1584,height:672}};
+  if (kind==='collection') tpl.sections.main.settings={...tpl.sections.main.settings, image_fit:'cover', products_per_page:8, scene_image:{src:'/demo-photos/scenes/escena-tostadora.jpg',width:1408,height:768}};
+  if (kind==='cart') tpl.sections.main.settings={...tpl.sections.main.settings, scene_image:{src:'/demo-photos/scenes/escena-barista-espresso.jpg',width:1408,height:768}};
   let main=''; for(const id of tpl.order){ main+=await renderSection(tpl.sections[id].type,id,tpl.sections[id],{...extra,request});}
   let layout=fs.readFileSync(path.join(T,`layout/${kind==='password'?'password':'theme'}.liquid`),'utf8');
   const header=kind==='password'?'':await renderGroup('header-group'), footer=kind==='password'?'':await renderGroup('footer-group');
