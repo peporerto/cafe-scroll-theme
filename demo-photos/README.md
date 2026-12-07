@@ -18,15 +18,15 @@ El preview local (`npm run preview`) ya las usa en producto, colección, lista d
 | `collections/coleccion-cuchara-cobre-granos.jpg` | 928×1152 | Panel de Shopify: Productos > Colecciones > la colección > Imagen (se ve en la lista de colecciones, 4:5) | Granos tostados en una cuchara de cobre | Lista |
 | `collections/coleccion-molino-manual.jpg` | 928×1152 | Panel de Shopify: Productos > Colecciones > la colección > Imagen (se ve en la lista de colecciones, 4:5) | Manos moliendo café en un molino manual | Lista |
 | `social/imagen-compartir-1200x630.jpg` | 1200×630 | Ajustes del tema > Social media > Sharing image | (no aplica) | Lista |
-| `hero/hero-1-plantacion-bolsa-cerrada.jpg` | 1408×768 | Hero > Image 1 | Bolsa de café sobre una roca en una plantación al amanecer | **No subir todavía, ver nota 1** |
-| `hero/hero-2-bolsa-abierta-granos.jpg` | 1408×768 | Hero > Image 2 | Bolsa abierta con granos tostados | **No subir todavía, ver nota 1** |
+| `hero/hero-1-plantacion-bolsa-cerrada.jpg` | 1408×768 | Hero > Image 1 | Bolsa de café sobre una roca en una plantación al amanecer | Lista solo en la rama `claude/m5-hero-fotos` (ver nota 1) |
+| `hero/hero-2-bolsa-abierta-granos.jpg` | 1408×768 | Hero > Image 2 | Bolsa abierta con granos tostados | Lista solo en la rama `claude/m5-hero-fotos` (ver nota 1) |
 | `_pendientes/muro-catalogo-NO-ENCAJA.jpg` | 1408×768 | Catálogo > Wall photo | | **No usar, ver nota 2** |
 
 La foto de escena que se repetía en todas las páginas ahora tiene 3 variantes. Una es la general y las otras se asignan por página.
 
 ## Notas importantes
 
-**1. El zoom del hero está calibrado con las fotos demo antiguas.** En `src/scenes/hero-scene.js` (constantes `FAR` y `OPEN`) están medidas a mano la posición y el ancho de la bolsa en cada foto, y la boca de la bolsa abierta. El zoom y el fundido entre las dos fotos dependen de eso. Con estas fotos nuevas la bolsa no coincidiría entre una imagen y otra y se vería un salto. Antes de subirlas hay que recalibrar esas constantes (una rama aparte, con prueba visual). Esto también afecta a cualquier comprador que suba sus propias fotos: hoy no hay ajustes en el editor para esos valores, solo `focus_x` y `focus_y`.
+**1. El zoom del hero está calibrado con las fotos demo antiguas.** En `src/scenes/hero-scene.js` (constantes `FAR` y `OPEN`) están medidas a mano la posición y el ancho de la bolsa en cada foto, y la boca de la bolsa abierta. El zoom y el fundido entre las dos fotos dependen de eso. Con estas fotos nuevas la bolsa no coincidiría entre una imagen y otra y se vería un salto. La rama `claude/m5-hero-fotos` ya trae esas constantes recalibradas para estas dos fotos (medidas a mano y comprobadas superponiendo ambas capas en 1280, 1440, 1920 y móvil). Si se usan otras fotos hay que repetir la medición. Esto también afecta a cualquier comprador que suba sus propias fotos: hoy no hay ajustes en el editor para esos valores, solo `focus_x` y `focus_y`.
 
 **2. El muro del catálogo no encaja.** El código (`CX` en `src/scenes/catalog-scene.js` y `--cx` en las secciones) espera 4 nichos de un 20 % de ancho cada uno, con centros en 10,2 / 36,8 / 63,2 / 89,8 % del ancho de la foto, entre el 29 % y el 60 % de la altura. En la foto generada los nichos miden un 10 % de ancho y sus centros están en 15,4 / 38,5 / 61,5 / 84,5 %. Los textos y la luz de cada nicho quedarían desalineados. Opciones: volver a generarla con el prompt de abajo, o adaptar las constantes del código a esta foto.
 

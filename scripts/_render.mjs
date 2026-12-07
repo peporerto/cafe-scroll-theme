@@ -102,7 +102,7 @@ const ph=f=>fs.existsSync(path.join('demo-photos',f)) ? '/demo-photos/'+f : unde
 const pick=(o)=>Object.fromEntries(Object.entries(o).filter(([,v])=>v));
 const imgs = {
   'featured-catalog': pick({ image_wall: has('catalog-wall.jpg') }),
-  hero: pick({ image_far: has('hero-far.jpg'), image_open: has('hero-open.jpg') }),
+  hero: pick({ image_far: ph('hero/hero-1-plantacion-bolsa-cerrada.jpg'), image_open: ph('hero/hero-2-bolsa-abierta-granos.jpg') }),
 };
 const MENUS={ 'main-menu':[['Coffee','/collections/all'],['Collections','/collections'],['Journal','/blogs/journal'],['Our story','/pages/our-story'],['Contact','/pages/contact']], footer:[['Shop all','/collections/all'],['Journal','/blogs/journal'],['Search','/search'],['Contact','/pages/contact'],['Gift card','/gift']] };
 const resolveMenus=(o)=>{ for(const k in o) if(typeof o[k]==='string' && MENUS[o[k]]) o[k]={ links: MENUS[o[k]].map(([title,url])=>({title,url,current:false})) }; return o; };

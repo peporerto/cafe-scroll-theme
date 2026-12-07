@@ -64,8 +64,8 @@ export function init(section, state, effective) {
   // FAR  = closed bag in the plantation. OPEN = close-up of the open bag with beans.
   // The closed-bag photo zooms so its bag lands exactly on the bag of the open photo,
   // then the open photo dissolves in on top: same silhouette, so the cross-fade does not "jump".
-  const FAR  = { top: { x: 0.339, y: 0.352 }, bagW: 0.1345, ratio: 1376 / 768 };
-  const OPEN = { top: { x: 0.447, y: 0.314 }, bagW: 0.34,   mouth: { x: 0.449, y: 0.478 }, ratio: 1672 / 941 };
+  const FAR  = { top: { x: 0.377, y: 0.445 }, bagW: 0.1186, ratio: 1408 / 768 };
+  const OPEN = { top: { x: 0.485, y: 0.27 },  bagW: 0.49,   mouth: { x: 0.51, y: 0.462 }, ratio: 1408 / 768 };
   const farImg  = layerFar?.querySelector('img.hero__img');
   const openImg = layerOpen?.querySelector('img');
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
