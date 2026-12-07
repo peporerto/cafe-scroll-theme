@@ -31,6 +31,8 @@
 
 {%- comment -%} Home page: tells search engines what the site is and where its search lives. {%- endcomment -%}
 {%- if request.page_type == 'index' %}
+  {%- comment -%} The search placeholder (curly braces) must stay outside output tags: Shopify's Liquid closes an output tag at the first closing brace it finds. {%- endcomment -%}
+  {%- capture search_target -%}{{ shop.url }}{{ routes.search_url }}?q={search_term_string}{%- endcapture -%}
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -46,7 +48,7 @@
           "url": {{ shop.url | json }},
           "potentialAction": {
             "@type": "SearchAction",
-            "target": {{ shop.url | append: routes.search_url | append: '?q={search_term_string}' | json }},
+            "target": {{ search_target | json }},
             "query-input": "required name=search_term_string"
           }
         }
