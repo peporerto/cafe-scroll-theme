@@ -195,11 +195,6 @@
         "product_card_3",
         "product_card_4"
       ]
-    },
-    "footer-cta": {
-      "type": "footer",
-      "disabled": true,
-      "settings": {}
     }
   },
   "order": [
